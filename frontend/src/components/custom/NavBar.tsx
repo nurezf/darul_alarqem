@@ -15,10 +15,10 @@ export default function NavBar() {
   const [isMobileMenuOpen, setMobileMenuOpen] = React.useState(true);
 
   return (
-    <header className="fixed w-full z-50 transition-all duration-300 bg-tertiary text-white shadow-lg bg-blue-700">
+    <header className="fixed w-full z-50 transition-all duration-300 bg-tertiary text-yellow-400 shadow-lg bg-white">
       <div className="container mx-auto px-4 py-4">
         <div className="flex justify-between items-center">
-          <Link href="/" className="flex items-center gap-2 text-white">
+          <Link href="/" className="flex items-center gap-2 text-yellow-400">
             <FaSchool className="text-2xl" />
             <div>
               <span className="font-heading font-bold text-xl">ዳሩል አርቀም</span>
@@ -30,7 +30,7 @@ export default function NavBar() {
           <nav className="hidden md:flex items-center space-x-8">
             <Link
               href="/#home"
-              className="font-medium transition-colors duration-200 flex items-center gap-1 text-white hover:text-gold"
+              className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
             >
               <FaBook />
               መነሻ
@@ -38,7 +38,7 @@ export default function NavBar() {
 
             <Link
               href="/#courses"
-              className="font-medium transition-colors duration-200 flex items-center gap-1 text-white hover:text-gold"
+              className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
             >
               <FaBookOpen />
               ኮርሶች
@@ -46,7 +46,7 @@ export default function NavBar() {
 
             <Link
               href="/#about"
-              className="font-medium transition-colors duration-200 flex items-center gap-1 text-white hover:text-gold"
+              className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
             >
               <FaInfoCircle />
               ስለ እኛ
@@ -54,7 +54,7 @@ export default function NavBar() {
 
             <Link
               href="/contacts"
-              className="font-medium transition-colors duration-200 flex items-center gap-1 text-white hover:text-gold"
+              className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
             >
               <FaPhoneAlt />
               አግኙን
@@ -62,7 +62,7 @@ export default function NavBar() {
 
             <Link
               href="/register"
-              className="bg-gold hover:bg-gold-dark text-white rounded-full px-6 py-2 font-bold transition-colors duration-200"
+              className="bg-gold hover:bg-gold-dark text-yellow-400 rounded-full px-6 py-2 font-bold transition-colors duration-200"
             >
               ይመዝገቡ
             </Link>
@@ -75,9 +75,9 @@ export default function NavBar() {
             onClick={() => setMobileMenuOpen((val) => !val)}
           >
             {isMobileMenuOpen ? (
-              <FaTimes className="text-xl" />
-            ) : (
               <FaBars className="text-xl" />
+            ) : (
+              <FaTimes className="text-xl" />
             )}
           </button>
         </div>
@@ -89,11 +89,11 @@ export default function NavBar() {
           isMobileMenuOpen ? "hidden" : ""
         } bg-white shadow-lg`}
       >
-        <div className="container mx-auto px-4 py-3">
+        <div className="container mx-auto px-4 py-3 text-yellow-400">
           <div className="flex flex-col space-y-3">
             <Link
               href="/#home"
-              className="text-primary hover:text-gold py-2 flex items-center gap-2"
+              className="text-yellow-400 hover:text-gold py-2 flex items-center gap-2"
             >
               <FaBook />
               መነሻ
@@ -101,7 +101,7 @@ export default function NavBar() {
 
             <Link
               href="/#courses"
-              className="text-primary hover:text-gold py-2 flex items-center gap-2"
+              className="text-yellow-400 hover:text-gold py-2 flex items-center gap-2"
             >
               <FaBookOpen />
               ኮርሶች
@@ -109,7 +109,7 @@ export default function NavBar() {
 
             <Link
               href="/#about"
-              className="text-primary hover:text-gold py-2 flex items-center gap-2"
+              className="text-yellow-400 hover:text-gold py-2 flex items-center gap-2"
             >
               <FaInfoCircle />
               ስለ እኛ
@@ -117,7 +117,7 @@ export default function NavBar() {
 
             <Link
               href="/contacts"
-              className="text-primary hover:text-gold py-2 flex items-center gap-2"
+              className="text-yellow-400 hover:text-gold py-2 flex items-center gap-2"
             >
               <FaPhoneAlt />
               አግኙን
@@ -125,7 +125,7 @@ export default function NavBar() {
 
             <Link
               href="/register"
-              className="bg-gold hover:bg-gold-dark text-white rounded-full px-6 py-2 font-bold transition-colors duration-200 inline-block text-center mt-2"
+              className="bg-gold hover:bg-gold-dark text-yellow-400 rounded-full px-6 py-2 font-bold transition-colors duration-200 inline-block text-center mt-2"
             >
               ይመዝገቡ
             </Link>

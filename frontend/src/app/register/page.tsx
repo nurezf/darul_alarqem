@@ -81,7 +81,7 @@ export default function CreateStudentForm() {
   };
 
   return (
-    <Card className="max-w-xl mx-auto mt-10 shadow-lg rounded-2xl">
+    <Card className="max-w-xl mx-auto py-10 shadow-lg rounded-2xl">
       <CardHeader>
         <CardTitle className="text-xl font-semibold text-center">
           Add New Student
@@ -186,7 +186,7 @@ export default function CreateStudentForm() {
           </div>
 
           <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? "Creating..." : "Create Student"}
+            {isSubmitting ? "registering..." : "register"}
           </Button>
         </form>
       </CardContent>
