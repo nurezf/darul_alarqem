@@ -71,7 +71,7 @@ export const deleteStudent = async (req, res) => {
 
 export const updateStudent = async (req, res) => {
   const { id } = req.params;
-  const { name, password, email, phone, gendet, status, type, age, address } =
+  const { name, password, email, phone, gender, status, type, age, address } =
     req.body;
   try {
     const student = await Student.findByIdAndUpdate(
@@ -81,7 +81,7 @@ export const updateStudent = async (req, res) => {
         password,
         email,
         phone,
-        gendet,
+        gender,
         status,
         type,
         age,
