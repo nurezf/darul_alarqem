@@ -2,6 +2,8 @@ import express from "express";
 import dotenv from "dotenv";
 dotenv.config();
 import cors from "cors";
+import StudentRoute from "./routes/student.route.js";
+import { connectDB } from "./db/db.config.js";
 
 dotenv.config();
 const app = express();
@@ -18,6 +20,12 @@ app.use(express.urlencoded({ extended: true }));
 app.get("/", (req, res) => {
   return res.status(200).json({ message: "API is working" });
 });
+
+app.use("/api/student", StudentRoute);
+
+connectDB()
+  .then(() => console.log("Database connected successfully"))
+  .catch((error) => console.error("Database connection failed:", error));
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
