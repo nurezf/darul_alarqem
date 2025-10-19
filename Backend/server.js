@@ -1,0 +1,24 @@
+import express from "express";
+import dotenv from "dotenv";
+dotenv.config();
+import cors from "cors";
+
+dotenv.config();
+const app = express();
+const PORT = process.env.PORT || 4000;
+app.use(
+  cors({
+    origin: "*", // or specific URL like "http://localhost:3000"
+    methods: ["GET", "POST"],
+  })
+);
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.get("/", (req, res) => {
+  return res.status(200).json({ message: "API is working" });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server is running on http://localhost:${PORT}`);
+});
