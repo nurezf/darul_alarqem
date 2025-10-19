@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Counter from "./Counters";
 import {
   FaBookOpen,
   FaUsers,
@@ -46,16 +47,14 @@ export default function WhySectionLayout() {
   ];
 
   return (
-    <section className="relative py-20 px-5 bg-amber-50 bg-cover bg-center text-white">
-      <div className="absolute inset-0 bg-black/10"></div>
-
+    <section className="relative py-20 px-5 bg-gray-100 bg-cover bg-center text-white">
       <div className="relative container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-4">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-black mb-4">
             ለምን <span className="text-yellow-400">ዳሩል አርቀም መድረሳ</span>ን መምረጥ?
           </h2>
-          <p className="text-lg text-white/80 max-w-2xl mx-auto">
+          <p className="text-lg text-black/80 max-w-2xl mx-auto">
             አካዳሚያችን ልዩ የሆነ የቁርአን ትምህርት በግላዊ እድገት እና መንፈሳዊ እድገት ላይ በማተኮር ያቀርባል።
           </p>
         </div>
@@ -72,13 +71,14 @@ export default function WhySectionLayout() {
                 <h3 className="text-2xl font-bold text-yellow-400 mb-2">
                   {feature.title}
                 </h3>
-                <p className="text-white/90 leading-relaxed text-center">
+                <p className="text-black/90 leading-relaxed text-center">
                   {feature.desc}
                 </p>
               </CardContent>
             </Card>
           ))}
         </div>
+        <Counter />
       </div>
     </section>
   );
