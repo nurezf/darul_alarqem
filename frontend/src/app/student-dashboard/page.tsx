@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { jwtDecode } from "jwt-decode";
 import * as z from "zod";
 import {
   Form,
@@ -82,10 +83,13 @@ export default function DashboardPage() {
     resolver: zodResolver(enrollSchema),
     defaultValues: { courseId: "" },
   });
+  let decoded = "";
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     setIsAuthenticated(!!token);
+    decoded = jwtDecode(token);
+    console.log(decoded);
     // Optional: Fetch courses from API
     // const fetchCourses = async () => {
     //   const res = await fetch("/api/courses", { headers: { Authorization: `Bearer ${token}` } });

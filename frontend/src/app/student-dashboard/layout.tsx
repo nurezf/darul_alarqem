@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
+import { jwtDecode } from "jwt-decode";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -20,7 +21,20 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [decode, setDecode] = useState({});
 
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    setDecode(jwtDecode(token));
+    console.log(decode);
+    // Optional: Fetch courses from API
+    // const fetchCourses = async () => {
+    //   const res = await fetch("/api/courses", { headers: { Authorization: `Bearer ${token}` } });
+    //   const data = await res.json();
+    //   setCourses(data);
+    // };
+    // if (token) fetchCourses();
+  }, []);
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -66,7 +80,7 @@ export default function DashboardLayout({
             </SheetContent>
           </Sheet>
           <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
-            <h1 className="text-lg font-semibold">Welcome, Student!</h1>
+            <h1 className="text-lg font-semibold">Welcome, {decode.email}</h1>
           </div>
         </div>
       </header>

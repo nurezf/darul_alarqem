@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { useRouter } from "next/navigation";
+
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import {
   Select,
@@ -37,6 +39,8 @@ const studentSchema = z.object({
 type StudentFormData = z.infer<typeof studentSchema>;
 
 export default function CreateStudentForm() {
+  const router = useRouter();
+
   const {
     register,
     handleSubmit,
@@ -72,6 +76,7 @@ export default function CreateStudentForm() {
       toast.success("Student created successfully", {
         description: result.name,
       });
+      router.push("/student-dashboard");
       reset();
     } catch (err: any) {
       toast.error("Error creating student", {

@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import cors from "cors";
 import StudentRoute from "./routes/student.route.js";
+import AdminRoute from "./routes/admin.route.js";
 import { connectDB } from "./db/db.config.js";
 
 dotenv.config();
@@ -22,6 +23,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/student", StudentRoute);
+app.use("/api/admin", AdminRoute);
 
 connectDB()
   .then(() => console.log("Database connected successfully"))
