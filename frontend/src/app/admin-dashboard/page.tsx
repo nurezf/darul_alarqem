@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -53,6 +54,7 @@ type Course = CourseFormData & {
 export default function AdminDashboardPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
   const form = useForm<CourseFormData>({
     resolver: zodResolver(courseSchema),
@@ -66,8 +68,13 @@ export default function AdminDashboardPage() {
   // Fetch courses from the backend
   const fetchCourses = async () => {
     try {
+      const token = localStorage.getItem("admin-token");
       // NOTE: Replace with your actual API endpoint for fetching courses
-      const response = await fetch("http://localhost:4000/api/courses");
+      const response = await fetch("http://localhost:4000/api/courses", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       if (!response.ok) {
         throw new Error("Failed to fetch courses");
       }
@@ -81,18 +88,27 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
+    const token = localStorage.getItem("admin-token");
+    if (!token) {
+      toast.error("Access Denied", {
+        description: "Please log in to access the admin dashboard.",
+      });
+      router.push("/admin-login"); // Redirect to home page if no token
+      return;
+    }
     fetchCourses();
-  }, []);
+  }, [router]);
 
   const onSubmit = async (data: CourseFormData) => {
     setIsSubmitting(true);
     try {
+      const token = localStorage.getItem("admin-token");
       // NOTE: Replace with your actual API endpoint for creating a course
       const response = await fetch("http://localhost:4000/api/courses", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          // Authorization: `Bearer ${localStorage.getItem("admin-token")}`, // Add auth token if needed
+          Authorization: `Bearer ${token}`, // Add auth token
         },
         body: JSON.stringify(data),
       });
@@ -116,12 +132,13 @@ export default function AdminDashboardPage() {
 
   const handleDelete = async (courseId: string) => {
     try {
+      const token = localStorage.getItem("admin-token");
       // NOTE: Replace with your actual API endpoint for deleting a course
       const response = await fetch(
         `http://localhost:4000/api/courses/${courseId}`,
         {
           method: "DELETE",
-          // headers: { Authorization: `Bearer ${localStorage.getItem("admin-token")}` },
+          headers: { Authorization: `Bearer ${token}` },
         }
       );
 

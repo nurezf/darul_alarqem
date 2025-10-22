@@ -71,6 +71,7 @@ export default function CreateStudentForm() {
       });
 
       if (!res.ok) throw new Error("Failed to create student");
+      localStorage.setItem("token", result.token);
 
       const result = await res.json();
       toast.success("Student created successfully", {
