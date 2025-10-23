@@ -1,20 +1,44 @@
 import mongoose from "mongoose";
 
-const courseSchema=new mongoose.Schema({
-    name:{
-        type:String;
-        required:true;
-    },
-    description:{
-        type:String;
-        required:true;
-    },
-    schedule:{
-        type:String:
-        required:true
-    }
+const courseSchema = new mongoose.Schema({
+  title: {
+    type: String,
+    required: true,
+  },
+  description: {
+    type: String,
+    required: true,
+  },
+  schedule: {
+    type: String,
+    required: true,
+  },
+  instructor: {
+    type: String,
+    required: true,
+  },
+  price: {
+    type: Number,
+    required: true,
+  },
+  duration: {
+    type: String,
+    required: true,
+  },
+  image: {
+    type: String,
+    required: true,
+  },
+  category: {
+    type: String,
 
+    enum: ["hith", "nazra", "tajweed", "kitab"],
+    required: true,
+  },
+  videoUrl: {
+    type: [String],
+    required: true,
+  },
 });
-const Course=mongoose.model("course",courseSchema);
+const Course = mongoose.model("course", courseSchema);
 export default Course;
-

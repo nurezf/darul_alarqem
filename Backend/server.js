@@ -5,6 +5,7 @@ import cors from "cors";
 import StudentRoute from "./routes/student.route.js";
 import AdminRoute from "./routes/admin.route.js";
 import { connectDB } from "./db/db.config.js";
+import courseRoutes from "./routes/course.routes.js";
 
 dotenv.config();
 const app = express();
@@ -12,7 +13,7 @@ const PORT = process.env.PORT || 4000;
 app.use(
   cors({
     origin: "*", // or specific URL like "http://localhost:3000"
-    methods: ["GET", "POST"],
+    methods: ["GET", "POST", "PUT", "DELETE"],
   })
 );
 app.use(express.json());
@@ -24,6 +25,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/student", StudentRoute);
 app.use("/api/admin", AdminRoute);
+app.use("/api/courses", courseRoutes);
 
 connectDB()
   .then(() => console.log("Database connected successfully"))

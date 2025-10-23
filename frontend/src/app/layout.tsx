@@ -32,11 +32,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="am">
+    <html lang="am" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <NavBar />
+        {/**  <NavBar />*/}
         {children}
         <Toaster richColors position="top-right" /> {/* ✅ Add this */}
       </body>
