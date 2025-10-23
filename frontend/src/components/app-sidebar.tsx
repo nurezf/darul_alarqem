@@ -1,11 +1,15 @@
+"use client";
+
 import {
   Calendar,
   BookOpenCheck,
+  User,
   Home,
   Inbox,
   Search,
   Settings,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import {
   Sidebar,
@@ -26,9 +30,9 @@ const items = [
     icon: BookOpenCheck,
   },
   {
-    title: "Inbox",
-    url: "#",
-    icon: Inbox,
+    title: "user",
+    url: "/manage-user",
+    icon: User,
   },
   {
     title: "Calendar",
@@ -48,6 +52,10 @@ const items = [
 ];
 
 export function AppSidebar() {
+  const router = useRouter();
+  const handleClick = (url: string) => {
+    router.push("/admin-dashboard/" + url);
+  };
   return (
     <Sidebar>
       <SidebarContent className="pt-10">
@@ -58,7 +66,7 @@ export function AppSidebar() {
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <a href={item.url}>
+                    <a onClick={() => handleClick(item.url)}>
                       <item.icon />
                       <span>{item.title}</span>
                     </a>
