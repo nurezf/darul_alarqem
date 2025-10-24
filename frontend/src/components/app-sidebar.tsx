@@ -57,7 +57,7 @@ export function AppSidebar() {
     router.push("/admin-dashboard/" + url);
   };
   return (
-    <Sidebar>
+    <Sidebar className="mr-2">
       <SidebarContent className="pt-10">
         <SidebarGroup>
           <SidebarGroupLabel>Application</SidebarGroupLabel>

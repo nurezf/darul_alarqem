@@ -201,7 +201,7 @@ export default function AdminDashboardPage() {
             <Button
               variant="outline"
               size="icon"
-              onClick={() => router.push(`/manage-course/${course._id}`)}
+              onClick={() => router.push(`manage-course/${course._id}`)}
             >
               <Eye className="h-4 w-4" />
               <span className="sr-only">Manage Course</span>
@@ -236,7 +236,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="container mx-auto py-10 space-y-8">
-      <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+      <h1 className="text-3xl font-bold">Manage Course</h1>
 
       {/* Create Course Form */}
       <Card>

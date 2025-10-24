@@ -201,7 +201,9 @@ export default function AdminDashboardPage() {
             <Button
               variant="outline"
               size="icon"
-              onClick={() => router.push(`/manage-course/${course._id}`)}
+              onClick={() =>
+                router.push(`admin-dashboard/manage-course/${course._id}`)
+              }
             >
               <Eye className="h-4 w-4" />
               <span className="sr-only">Manage Course</span>
