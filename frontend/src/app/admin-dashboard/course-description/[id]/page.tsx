@@ -25,17 +25,19 @@ export default function EditCoursePage() {
 
   const fetchCourse = async () => {
     try {
-      const res = await fetch(`http://localhost:4000/api/courses/description/${id}`);
-      if (!res.ok) throw new Error('Failed to fetch course');
+      const res = await fetch(
+        `http://localhost:4000/api/courses/description/${id}`
+      );
+      if (!res.ok) throw new Error("Failed to fetch course");
       const data = await res.json();
       setCourse(data);
       setTitle(data.title || "");
-      setDescriptionText((data.description || []).join('\n'));
+      setDescriptionText((data.description || []).join("\n"));
       setMonthlyPrice(String(data.monthlyPrice || ""));
       setYearlyPrice(String(data.yearlyPrice || ""));
       setDuration(data.duration || "");
     } catch (err: any) {
-      toast.error('Error loading course', { description: err.message });
+      toast.error("Error loading course", { description: err.message });
     } finally {
       setLoading(false);
     }
@@ -49,51 +51,62 @@ export default function EditCoursePage() {
     e?.preventDefault();
     setSaving(true);
     try {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-      const res = await fetch(`http://localhost:4000/api/courses/description/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          title,
-          description: descriptionText.split('\n').map((s) => s.trim()).filter(Boolean),
-          monthlyPrice: Number(monthlyPrice),
-          yearlyPrice: Number(yearlyPrice),
-          duration,
-        }),
-      });
+      const token =
+        typeof window !== "undefined" ? localStorage.getItem("token") : null;
+      const res = await fetch(
+        `http://localhost:4000/api/courses/description/${id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            title,
+            description: descriptionText
+              .split("\n")
+              .map((s) => s.trim())
+              .filter(Boolean),
+            monthlyPrice: Number(monthlyPrice),
+            yearlyPrice: Number(yearlyPrice),
+            duration,
+          }),
+        }
+      );
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to update');
+        throw new Error(err.message || "Failed to update");
       }
 
-      toast.success('Course updated');
-      router.push('/admin-dashboard/course-description');
+      toast.success("Course updated");
+      router.push("/admin-dashboard/course-description");
     } catch (err: any) {
-      toast.error('Error updating course', { description: err.message });
+      toast.error("Error updating course", { description: err.message });
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!confirm('Delete this course description?')) return;
+    if (!confirm("Delete this course description?")) return;
     try {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-      const res = await fetch(`http://localhost:4000/api/courses/description/${id}`, {
-        method: 'DELETE',
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
-      if (!res.ok) throw new Error('Failed to delete');
-      toast.success('Deleted');
-      router.push('/admin-dashboard/course-description');
+      const token =
+        typeof window !== "undefined" ? localStorage.getItem("token") : null;
+      const res = await fetch(
+        `http://localhost:4000/api/courses/description/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        }
+      );
+      if (!res.ok) throw new Error("Failed to delete");
+      toast.success("Deleted");
+      router.push("/admin-dashboard/course-description");
     } catch (err: any) {
-      toast.error('Error deleting', { description: err.message });
+      toast.error("Error deleting", { description: err.message });
     }
   };
 
@@ -113,27 +126,56 @@ export default function EditCoursePage() {
             </div>
             <div>
               <Label>Description (one per line)</Label>
-              <Textarea value={descriptionText} onChange={(e) => setDescriptionText(e.target.value)} rows={6} />
+              <Textarea
+                value={descriptionText}
+                onChange={(e) => setDescriptionText(e.target.value)}
+                rows={6}
+              />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <Label>Monthly Price</Label>
-                <Input value={monthlyPrice} onChange={(e) => setMonthlyPrice(e.target.value)} />
+                <Input
+                  value={monthlyPrice}
+                  onChange={(e) => setMonthlyPrice(e.target.value)}
+                />
               </div>
               <div>
                 <Label>Yearly Price</Label>
-                <Input value={yearlyPrice} onChange={(e) => setYearlyPrice(e.target.value)} />
+                <Input
+                  value={yearlyPrice}
+                  onChange={(e) => setYearlyPrice(e.target.value)}
+                />
               </div>
             </div>
             <div>
               <Label>Duration</Label>
-              <Input value={duration} onChange={(e) => setDuration(e.target.value)} />
+              <Input
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+              />
             </div>
 
             <div className="flex gap-2">
-              <Button type="button" variant="destructive" onClick={handleDelete}>Delete</Button>
-              <Button type="button" variant="outline" onClick={() => router.push('/admin-dashboard/course-description')}>Cancel</Button>
-              <Button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save'}</Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={handleDelete}
+              >
+                Delete
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() =>
+                  router.push("/admin-dashboard/course-description")
+                }
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? "Saving..." : "Save"}
+              </Button>
             </div>
           </form>
         </CardContent>

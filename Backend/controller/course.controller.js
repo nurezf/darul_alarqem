@@ -162,7 +162,8 @@ export const getCourseDescriptionById = async (req, res) => {
 export const updateCourseDescription = async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, description, monthlyPrice, yearlyPrice, duration } = req.body;
+    const { title, description, monthlyPrice, yearlyPrice, duration } =
+      req.body;
 
     const updated = await CourseDescription.findByIdAndUpdate(
       id,
