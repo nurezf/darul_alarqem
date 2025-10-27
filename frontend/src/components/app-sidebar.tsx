@@ -5,7 +5,7 @@ import {
   BookOpenCheck,
   User,
   Home,
-  Inbox,
+  PackageOpen,
   Search,
   Settings,
 } from "lucide-react";
@@ -33,6 +33,11 @@ const items = [
     title: "user",
     url: "/manage-user",
     icon: User,
+  },
+  {
+    title: "course description",
+    url: "/course-description",
+    icon: PackageOpen,
   },
   {
     title: "Calendar",

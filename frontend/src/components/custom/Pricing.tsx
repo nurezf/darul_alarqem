@@ -17,8 +17,9 @@ import { Button } from "@/components/ui/button";
 type Course = {
   _id: string;
   title: string;
-  description: string;
-  price: number;
+  description: string[];
+  monthlyPrice?: number;
+  yearlyPrice?: number;
   duration: string;
 };
 
@@ -30,7 +31,9 @@ const Pricing = () => {
     const fetchCourses = async () => {
       setIsLoading(true);
       try {
-        const response = await fetch("http://localhost:4000/api/courses");
+        const response = await fetch(
+          "http://localhost:4000/api/courses/description"
+        );
         if (!response.ok) {
           throw new Error("Failed to fetch courses");
         }
@@ -72,10 +75,26 @@ const Pricing = () => {
               <CardDescription>{course.duration}</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
-              <p className="text-4xl font-bold mb-4">${course.price}</p>
-              <p className="text-sm text-muted-foreground">
-                {course.description}
+              <p className="text-4xl font-bold mb-4">
+                ${course.monthlyPrice ?? course.yearlyPrice ?? "-"}
+                <span className="text-xl text-gray-300">/month</span>
               </p>
+              <div className="text-sm text-muted-foreground space-y-2">
+                {Array.isArray(course.description) ? (
+                  <ul className="list-disc ml-5">
+                    {course.description.map((d, i) => (
+                      <li key={i}>{d}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{String(course.description)}</p>
+                )}
+                {course.yearlyPrice != null && (
+                  <p className="text-sm text-muted-foreground mt-2">
+                    Yearly: ${course.yearlyPrice}
+                  </p>
+                )}
+              </div>
             </CardContent>
             <CardFooter>
               <Button

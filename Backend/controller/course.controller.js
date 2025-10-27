@@ -127,6 +127,10 @@ export const createCourseDescription = async (req, res) => {
     const { title, description, monthlyPrice, yearlyPrice, duration } =
       req.body;
 
+    if (!title || !description || !monthlyPrice || !yearlyPrice || !duration) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
+
     const newCourseDescription = new CourseDescription({
       title,
       description,
@@ -139,6 +143,60 @@ export const createCourseDescription = async (req, res) => {
     res.status(201).json(newCourseDescription);
   } catch (error) {
     console.error("Error creating course description:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const getCourseDescriptionById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const course = await CourseDescription.findById(id);
+    if (!course) return res.status(404).json({ message: "Course not found" });
+    res.status(200).json(course);
+  } catch (error) {
+    console.error("Error fetching course description by id:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const updateCourseDescription = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, description, monthlyPrice, yearlyPrice, duration } = req.body;
+
+    const updated = await CourseDescription.findByIdAndUpdate(
+      id,
+      { title, description, monthlyPrice, yearlyPrice, duration },
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) return res.status(404).json({ message: "Course not found" });
+    res.status(200).json(updated);
+  } catch (error) {
+    console.error("Error updating course description:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const deleteCourseDescription = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deleted = await CourseDescription.findByIdAndDelete(id);
+    if (!deleted) return res.status(404).json({ message: "Course not found" });
+    res.status(200).json({ message: "Course description deleted" });
+  } catch (error) {
+    console.error("Error deleting course description:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const getCourseDescription = async (req, res) => {
+  try {
+    const courses = await CourseDescription.find({});
+    res.status(200).json(courses);
+  } catch (error) {
+    console.error("Error fetching courses:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
   }
 };
 
