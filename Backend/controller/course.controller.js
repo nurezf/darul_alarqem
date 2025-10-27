@@ -1,4 +1,5 @@
 import Course from "../models/course.model.js";
+import CourseDescription from "../models/coursedescription.model.js";
 import mongoose from "mongoose";
 
 // @desc    Create a new course
@@ -118,6 +119,26 @@ export const updateCourse = async (req, res) => {
     res.status(200).json(updatedCourse);
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const createCourseDescription = async (req, res) => {
+  try {
+    const { title, description, monthlyPrice, yearlyPrice, duration } =
+      req.body;
+
+    const newCourseDescription = new CourseDescription({
+      title,
+      description,
+      monthlyPrice,
+      yearlyPrice,
+      duration,
+    });
+
+    await newCourseDescription.save();
+    res.status(201).json(newCourseDescription);
+  } catch (error) {
+    console.error("Error creating course description:", error);
   }
 };
 

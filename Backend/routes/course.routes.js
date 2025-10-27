@@ -5,6 +5,7 @@ import {
   getCourseById,
   deleteCourse,
   updateCourse,
+  createCourseDescription,
 } from "../controller/course.controller.js";
 import { protectAdmin } from "../middleware/auth.middleware.js";
 
@@ -17,5 +18,7 @@ router
   .get(protectAdmin, getCourseById)
   .delete(protectAdmin, deleteCourse)
   .put(updateCourse);
+router.route("/description").post(createCourseDescription);
 
+// Export the router
 export default router;

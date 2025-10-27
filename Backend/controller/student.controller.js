@@ -73,27 +73,27 @@ export const createStudent = async (req, res) => {
     req.body;
 
   try {
-    // Validate required fields
+    // ✅ Validate required fields
     if (!name || !password || !email) {
       return res
         .status(400)
         .json({ message: "Name, email, and password are required" });
     }
 
-    // Check if email already exists
+    // ✅ Check if email already exists
     const existingStudent = await Student.findOne({ email });
     if (existingStudent) {
       return res.status(400).json({ message: "Email already registered" });
     }
 
-    // Hash the password
+    // ✅ Hash the password
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-    // Create new student
+    // ✅ Create new student
     const newStudent = new Student({
       name,
-      password: hashedPassword, // Store hashed password
+      password: hashedPassword,
       email,
       phone,
       gender,
@@ -104,13 +104,26 @@ export const createStudent = async (req, res) => {
     });
 
     const savedStudent = await newStudent.save();
-    res
-      .status(201)
-      .json({ message: "Student created successfully", student: savedStudent });
+
+    // ✅ Create JWT token (valid for 7 days)
+    const token = jwt.sign(
+      { id: savedStudent._id, email: savedStudent.email, role: "student" },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    // ✅ Return token + student data
+    res.status(201).json({
+      message: "Student created successfully",
+      student: savedStudent,
+      token,
+    });
   } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error creating student", error: error.message });
+    console.error("Error creating student:", error);
+    res.status(500).json({
+      message: "Error creating student",
+      error: error.message,
+    });
   }
 };
 

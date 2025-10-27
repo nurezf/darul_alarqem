@@ -29,7 +29,7 @@ export default function NavBar() {
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center space-x-8">
             <Link
-              href="/#home"
+              href="/home"
               className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
             >
               <FaBook />
@@ -37,7 +37,7 @@ export default function NavBar() {
             </Link>
 
             <Link
-              href="/#courses"
+              href="home/#courses"
               className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
             >
               <FaBookOpen />
@@ -45,7 +45,7 @@ export default function NavBar() {
             </Link>
 
             <Link
-              href="/#about"
+              href="home/#about"
               className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
             >
               <FaInfoCircle />
@@ -53,7 +53,7 @@ export default function NavBar() {
             </Link>
 
             <Link
-              href="/contacts"
+              href="home/contacts"
               className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
             >
               <FaPhoneAlt />
@@ -61,7 +61,7 @@ export default function NavBar() {
             </Link>
 
             <Link
-              href="/register"
+              href="/student/register"
               className="bg-gold hover:bg-gold-dark text-yellow-400 rounded-full px-6 py-2 font-bold transition-colors duration-200"
             >
               ይመዝገቡ

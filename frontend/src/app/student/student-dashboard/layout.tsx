@@ -25,7 +25,9 @@ export default function DashboardLayout({
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    setDecode(jwtDecode(token));
+    console.log(token);
+    const decoded = jwtDecode(token);
+    setDecode(decoded);
     console.log(decode);
     // Optional: Fetch courses from API
     // const fetchCourses = async () => {

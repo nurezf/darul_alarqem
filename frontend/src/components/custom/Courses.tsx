@@ -158,7 +158,7 @@ const Courses = () => {
                     <Button
                       className="w-full bg-yellow-500 hover:bg-yellow-600"
                       onClick={() => {
-                        router.push("/register");
+                        router.push("student/register");
                       }}
                     >
                       Enroll Now
