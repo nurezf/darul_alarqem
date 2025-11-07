@@ -40,6 +40,19 @@ const studentSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    progress: {
+      type: [
+        {
+          courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course" },
+          videoIndex: { type: Number },
+          watchedSeconds: { type: Number, default: 0 },
+          durationSeconds: { type: Number, default: 0 },
+          completed: { type: Boolean, default: false },
+          lastSeenAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,

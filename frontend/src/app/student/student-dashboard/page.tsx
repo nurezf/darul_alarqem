@@ -4,14 +4,15 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DataTable } from "@/components/data-table";
-import { toast } from "sonner"; // Using Sonner for toast
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { toast } from "sonner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { jwtDecode } from "jwt-decode";
+import axios from "axios";
 import * as z from "zod";
+import CourseVideos from "@/components/CourseVideos";
+
 import {
   Form,
   FormControl,
@@ -20,7 +21,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -28,162 +28,100 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, Filter } from "lucide-react";
+import {
+  Search,
+  Filter,
+  PlayCircle,
+  Clock,
+  DollarSign,
+  Calendar,
+  FileText,
+  Video,
+} from "lucide-react";
 
-// Zod schema for enroll form
 const enrollSchema = z.object({
-  courseId: z.string().min(1, "Select a course to enroll"),
+  courseId: z.string().min(1, "Select a course"),
 });
-
 type EnrollFormData = z.infer<typeof enrollSchema>;
 
-// Course type
 type Course = {
-  id: string;
+  _id: string;
   title: string;
   instructor: string;
   duration: string;
-  progress: number;
-  status: "enrolled" | "completed" | "in-progress";
+  price: number;
+  schedule: string;
+  description: string;
+  image: string;
+  videoUrl: string[];
 };
 
-// Dummy data (replace with API fetch)
-const dummyCourses: Course[] = [
-  {
-    id: "1",
-    title: "Introduction to React",
-    instructor: "John Doe",
-    duration: "8 weeks",
-    progress: 75,
-    status: "in-progress",
-  },
-  {
-    id: "2",
-    title: "Advanced JavaScript",
-    instructor: "Jane Smith",
-    duration: "6 weeks",
-    progress: 100,
-    status: "completed",
-  },
-  {
-    id: "3",
-    title: "Database Design",
-    instructor: "Bob Johnson",
-    duration: "10 weeks",
-    progress: 20,
-    status: "enrolled",
-  },
-];
-
 export default function DashboardPage() {
-  // Move hooks to top level (before any early returns)
-  const [courses, setCourses] = useState<Course[]>(dummyCourses);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [courseCategory, setCourseCategory] = useState("");
+  const [userId, setUserId] = useState("");
+
   const form = useForm<EnrollFormData>({
     resolver: zodResolver(enrollSchema),
     defaultValues: { courseId: "" },
   });
-  let decoded = "";
 
+  // Fetch user and determine course category
   useEffect(() => {
     const token = localStorage.getItem("token");
-    setIsAuthenticated(!!token);
-    decoded = jwtDecode(token);
-    console.log(decoded);
-    // Optional: Fetch courses from API
-    // const fetchCourses = async () => {
-    //   const res = await fetch("/api/courses", { headers: { Authorization: `Bearer ${token}` } });
-    //   const data = await res.json();
-    //   setCourses(data);
-    // };
-    // if (token) fetchCourses();
+    if (!token) return;
+
+    setIsAuthenticated(true);
+    const decoded: any = jwtDecode(token);
+    setUserId(decoded.id);
+
+    const fetchUser = async () => {
+      try {
+        const res = await axios.get(
+          `http://localhost:4000/api/student/${decoded.id}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        setCourseCategory(res.data.type);
+      } catch (err) {
+        console.error("Failed to fetch user", err);
+      }
+    };
+    fetchUser();
   }, []);
 
+  // Fetch courses by category (public endpoint)
+  useEffect(() => {
+    if (!courseCategory) return;
+
+    const fetchCourses = async () => {
+      try {
+        const res = await axios.get(
+          `http://localhost:4000/api/courses/category/${courseCategory}`
+        );
+        setCourses(res.data);
+      } catch (err: any) {
+        console.error("Failed to fetch courses", err);
+        toast.error("Could not load courses");
+      }
+    };
+
+    fetchCourses();
+  }, [courseCategory]);
+
   const onEnroll = async (data: EnrollFormData) => {
-    try {
-      // Replace with API call: await fetch("/api/enroll", { method: "POST", headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }, body: JSON.stringify(data) });
-      toast.success(`Enrolled successfully in ${data.courseId}`);
-      setCourses((prev) => [
-        ...prev,
-        {
-          id: Date.now().toString(),
-          title: data.courseId,
-          instructor: "New Instructor",
-          duration: "4 weeks",
-          progress: 0,
-          status: "enrolled",
-        },
-      ]);
-      form.reset();
-    } catch (error) {
-      toast.error("Enrollment failed. Please try again.");
-    }
+    toast.success(`Enrolled in ${data.courseId}`);
+    form.reset();
   };
 
-  const columns = [
-    {
-      accessorKey: "title",
-      header: "Course Title",
-      cell: ({ row }) => (
-        <div className="font-medium">{row.getValue("title")}</div>
-      ),
-    },
-    {
-      accessorKey: "instructor",
-      header: "Instructor",
-    },
-    {
-      accessorKey: "duration",
-      header: "Duration",
-    },
-    {
-      accessorKey: "progress",
-      header: "Progress",
-      cell: ({ row }) => (
-        <div className="w-24 space-y-1">
-          <Progress value={row.getValue("progress")} className="w-full" />
-          <p className="text-xs text-muted-foreground">
-            {row.getValue("progress")}%
-          </p>
-        </div>
-      ),
-    },
-    {
-      accessorKey: "status",
-      header: "Status",
-      cell: ({ row }) => {
-        const status = row.getValue("status");
-        return (
-          <Badge
-            variant={
-              status === "completed"
-                ? "default"
-                : status === "in-progress"
-                ? "secondary"
-                : "outline"
-            }
-          >
-            {status}
-          </Badge>
-        );
-      },
-    },
-    {
-      id: "actions",
-      cell: ({ row }) => {
-        const course = row.original;
-        return (
-          <Button
-            variant="outline"
-            size="sm"
-            // Slow scroll to course section
-          >
-            View Details
-          </Button>
-        );
-      },
-    },
-  ];
+  const getEmbedUrl = (url: string) => {
+    const match = url.match(
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/
+    );
+    return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+  };
 
   if (!isAuthenticated) {
     return (
@@ -202,10 +140,11 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0">
-        <h1 className="text-3xl font-bold tracking-tight">My Courses</h1>
-        <div className="flex items-center space-x-2">
+    <div className="container mx-auto p-4 space-y-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
+        <h1 className="text-3xl font-bold">My Courses ({courses.length})</h1>
+        <div className="flex gap-2 mt-4 sm:mt-0">
           <Button variant="outline" size="sm">
             <Search className="h-4 w-4 mr-2" />
             Search
@@ -217,66 +156,145 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Enroll Form Card */}
+      {/* Enroll Form */}
       <Card>
         <CardHeader>
           <CardTitle>Enroll in a New Course</CardTitle>
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onEnroll)} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <FormField
-                  control={form.control}
-                  name="courseId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Course</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        value={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a course" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="cs101">
-                            CS101 - Web Development
-                          </SelectItem>
-                          <SelectItem value="math202">
-                            MATH202 - Calculus
-                          </SelectItem>
-                          <SelectItem value="eng301">
-                            ENG301 - Literature
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="md:col-span-2" />
+            <form onSubmit={form.handleSubmit(onEnroll)} className="flex gap-4">
+              <FormField
+                control={form.control}
+                name="courseId"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Course</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a course" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="nazra-101">Nazra 101</SelectItem>
+                        <SelectItem value="tajweed-201">Tajweed 201</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex items-end">
+                <Button type="submit">Enroll</Button>
               </div>
-              <Button type="submit" className="w-full md:w-auto">
-                Enroll Now
-              </Button>
             </form>
           </Form>
         </CardContent>
       </Card>
 
-      {/* Courses Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Enrolled Courses ({courses.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {/* Optional: Add AOS for animation */}
-          <DataTable columns={columns} data={courses} />
-        </CardContent>
-      </Card>
+      {/* Courses Grid */}
+      <div className="">
+        {courses.map((course) => (
+          <Card key={course._id} className="overflow-hidden flex h-full">
+            {/* Image */}
+            <div className="aspect-video relative w-[50%] h-[50%] mx-auto mt-4 rounded-md bg-gray-100">
+              <img
+                src={course.image}
+                alt={course.title}
+                className="object-cover w-[100%] h-[100%]"
+              />
+              <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition">
+                <PlayCircle className="h-12 w-12 text-white" />
+              </div>
+            </div>
+
+            <CardHeader className="flex-1">
+              <CardTitle className="line-clamp-1 text-lg">
+                {course.title}
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                {course.instructor}
+              </p>
+
+              {/* Meta */}
+              <div className="flex flex-wrap gap-3 mt-3 text-sm">
+                <div className="flex items-center gap-1">
+                  <DollarSign className="h-4 w-4" />
+                  <span className="font-medium">${course.price}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Clock className="h-4 w-4" />
+                  <span>{course.duration}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Calendar className="h-4 w-4" />
+                  <span>{course.schedule}</span>
+                </div>
+              </div>
+            </CardHeader>
+
+            <CardContent className="flex-1 flex flex-col">
+              {/* Tabs: Description & Videos */}
+              <Tabs defaultValue="description" className="flex-1 flex flex-col">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger
+                    value="description"
+                    className="flex items-center gap-1"
+                  >
+                    <FileText className="h-4 w-4" />
+                    Description
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="videos"
+                    className="flex items-center gap-1"
+                  >
+                    <Video className="h-4 w-4" />
+                    Videos ({course.videoUrl.length})
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="description" className="flex-1 mt-3">
+                  <div className="prose prose-sm max-w-none text-muted-foreground">
+                    <p>{course.description}</p>
+                  </div>
+                </TabsContent>
+
+                <TabsContent
+                  value="videos"
+                  className="grid gap-6 md:grid-cols-2 lg:grid-cols-3  mt-3 space-y-3"
+                >
+                  <TabsContent value="videos" className="...">
+                    <div className="col-span-full">
+                      <CourseVideos
+                        videos={course.videoUrl} // better if these are direct MP4/HLS URLs
+                        courseId={course._id}
+                        userId={userId}
+                        token={localStorage.getItem("token")}
+                      />
+                    </div>
+                  </TabsContent>
+                </TabsContent>
+              </Tabs>
+
+              <Button className="mt-4 w-full" asChild>
+                <Link href={`/course/${course._id}`}>View Full Course</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Empty State */}
+      {courses.length === 0 && (
+        <Card>
+          <CardContent className="text-center py-10">
+            <p className="text-muted-foreground">
+              No courses found in this category.
+            </p>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

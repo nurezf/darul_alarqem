@@ -64,7 +64,7 @@ export default function LoginPage() {
         toast.success("login successfully", {
           description: result.name,
         });
-        router.push("/student-dashboard"); // Navigates to the /dashboard page
+        router.push("/student/student-dashboard"); // Navigates to the /dashboard page
       } else {
         toast.error("login faild", {
           description: response.message,

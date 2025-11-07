@@ -10,6 +10,7 @@ import {
   getCourseDescriptionById,
   updateCourseDescription,
   deleteCourseDescription,
+  getCoursesByCategory,
 } from "../controller/course.controller.js";
 import { protectAdmin } from "../middleware/auth.middleware.js";
 
@@ -17,6 +18,8 @@ const router = express.Router();
 
 // All course routes are protected by admin authentication
 router.route("/").post(protectAdmin, createCourse).get(getAllCourses);
+router.route("/category/:category").get(getCoursesByCategory);
+
 router
   .route("/description")
   .post(protectAdmin, createCourseDescription)
@@ -28,6 +31,9 @@ router
   .get(getCourseDescriptionById)
   .put(updateCourseDescription)
   .delete(protectAdmin, deleteCourseDescription);
+
+// Category route should come before the parameterized `/:id` route so
+// requests to /category/:category are not misinterpreted as an ID.
 
 router
   .route("/:id")

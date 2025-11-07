@@ -201,6 +201,17 @@ export const getCourseDescription = async (req, res) => {
   }
 };
 
+export const getCoursesByCategory = async (req, res) => {
+  try {
+    const { category } = req.params;
+    const course = await Course.find({ category: category });
+    res.status(200).json(course);
+  } catch (error) {
+    console.error("Error fetching courses by category:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
 // NOTE: Update course functionality is not implemented here,
 // as the frontend currently only supports create and delete.
 // You can add it similarly to other controllers if needed.
