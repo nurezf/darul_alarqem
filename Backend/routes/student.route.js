@@ -5,9 +5,11 @@ import {
   updateStudent,
   deleteStudent,
   login,
+  uploadScreenshot,
 } from "../controller/student.controller.js";
 import authUser from "../middleware/login.middleware.js";
 import Student from "../models/student.model.js";
+import upload from "../middleware/multer.middleware.js";
 
 const router = express.Router();
 
@@ -17,6 +19,12 @@ router.get("/", getAllStudent); // Get all companies
 router.post("/", createStudent); // Create a new Student
 router.put("/:id", updateStudent); // Update Student by ID
 router.delete("/:id", deleteStudent); // Delete Student by ID
+router.post(
+  "/uploadScreenshot",
+  authUser,
+  upload.single("screenshot"),
+  uploadScreenshot
+); // Upload screenshot for a Student
 
 router.get("/:id", authUser, async (req, res) => {
   const { id } = req.params;

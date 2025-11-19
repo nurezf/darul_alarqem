@@ -1,6 +1,11 @@
 import express from "express";
-import dotenv from "dotenv";
-dotenv.config();
+import "dotenv/config";
+
+console.log("Cloudinary Config:", {
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  // don't log api_secret in production
+});
 import cors from "cors";
 import StudentRoute from "./routes/student.route.js";
 import AdminRoute from "./routes/admin.route.js";
@@ -9,9 +14,9 @@ import courseRoutes from "./routes/course.routes.js";
 import path from "path";
 import progressRoutes from "./routes/progress.route.js";
 
-dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 4000;
+
 app.use(
   cors({
     origin: "*", // or specific URL like "http://localhost:3000"

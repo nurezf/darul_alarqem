@@ -2,6 +2,44 @@ import mongoose from "mongoose";
 import Student from "../models/student.model.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import cloudinary from "../config/cloudinary.config.js";
+
+// Helper function to upload to Cloudinary
+// Same file or utils/cloudinaryUpload.js
+export const uploadToCloudinary = (buffer) => {
+  return new Promise((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream(
+        {
+          folder: "darul_alarqem/screenshots",
+          resource_type: "image",
+        },
+        (error, result) => {
+          if (error) {
+            console.error("Cloudinary upload error:", error);
+            return reject(error);
+          }
+          resolve(result);
+        }
+      )
+      .end(buffer);
+  });
+};
+
+// Helper function to delete from Cloudinary
+const deleteFromCloudinary = async (url) => {
+  try {
+    // Extract public_id from Cloudinary URL
+    const publicId = url.split("/").pop().split(".")[0];
+    const fullPublicId = `darul_alarqem/${publicId}`;
+
+    const result = await cloudinary.uploader.destroy(fullPublicId);
+    return result;
+  } catch (error) {
+    debug("Error deleting from Cloudinary: %s", error.message);
+    throw error;
+  }
+};
 
 export const getAllStudent = async (req, res) => {
   try {
@@ -171,5 +209,35 @@ export const updateStudent = async (req, res) => {
     res
       .status(500)
       .json({ message: "Error updating student", error: error.message });
+  }
+};
+
+export const uploadScreenshot = async (req, res) => {
+  const { id } = req.user; // Assuming auth middleware sets req.user
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+    console.log("File received:", req.file);
+    // Upload to Cloudinary
+    const result = await uploadToCloudinary(req.file.buffer);
+    // Update student's filepath
+    const student = await Student.findByIdAndUpdate(
+      id,
+      { filepath: result.secure_url },
+      { new: true }
+    );
+    if (!student) {
+      return res.status(404).json({ message: "student not found" });
+    }
+    res.status(200).json({
+      message: "Screenshot uploaded successfully",
+      filepath: result.secure_url,
+    });
+  } catch (error) {
+    console.error("Error uploading screenshot:", error);
+    res
+      .status(500)
+      .json({ message: "Error uploading screenshot", error: error.message });
   }
 };
