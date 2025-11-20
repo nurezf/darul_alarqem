@@ -10,6 +10,8 @@ import {
   FaSchool,
   FaTimes,
 } from "react-icons/fa";
+import Image from "next/image";
+import logo from "../../../public/logo.png"
 
 export default function NavBar() {
   const [isMobileMenuOpen, setMobileMenuOpen] = React.useState(true);
@@ -19,7 +21,7 @@ export default function NavBar() {
       <div className="container mx-auto px-4 py-4">
         <div className="flex justify-between items-center">
           <Link href="/" className="flex items-center gap-2 text-yellow-400">
-            <FaSchool className="text-2xl" />
+            <Image src={logo} alt={"logo"} width={50} height={50} />
             <div>
               <span className="font-heading font-bold text-xl">ዳሩል አርቀም</span>
               <span className="block text-xs font-medium">የቁርአን አካዳሚ</span>
