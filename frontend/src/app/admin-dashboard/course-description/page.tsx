@@ -64,7 +64,7 @@ export default function CourseDescriptionPage() {
     setCreating(true);
     try {
       const token =
-        typeof window !== "undefined" ? localStorage.getItem("token") : null;
+        typeof window !== "undefined" ? localStorage.getItem("admin-token") : null;
       const res = await fetch("http://localhost:4000/api/courses/description", {
         method: "POST",
         headers: {

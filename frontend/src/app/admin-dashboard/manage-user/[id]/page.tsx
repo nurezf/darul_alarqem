@@ -176,7 +176,7 @@ const EditStudentPage: React.FC = () => {
       }
 
       toast.success("Student updated successfully!");
-      router.push("/manage-user"); // Redirect back to the student list
+      router.push("/admin-dashboard/manage-user"); // Redirect back to the student list
     } catch (err: any) {
       toast.error("Failed to update student.", {
         description: err.message || "An unexpected error occurred.",

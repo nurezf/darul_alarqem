@@ -3,6 +3,7 @@ import Hero from "@/components/custom/Hero";
 import WhySectionLayout from "@/components/custom/WhySection";
 import Pricing from "@/components/custom/Pricing";
 import Courses from "@/components/custom/Courses";
+import Address from "@/components/custom/Address";
 
 export default function Home() {
   return (
@@ -11,6 +12,7 @@ export default function Home() {
       <WhySectionLayout />
       <Pricing />
       <Courses />
+        <Address />
     </div>
   );
 }

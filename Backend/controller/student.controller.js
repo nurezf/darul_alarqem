@@ -173,3 +173,6 @@ export const updateStudent = async (req, res) => {
       .json({ message: "Error updating student", error: error.message });
   }
 };
+
+
+

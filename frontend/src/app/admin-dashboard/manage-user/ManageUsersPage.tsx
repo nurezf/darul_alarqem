@@ -111,7 +111,7 @@ const ManageUsersPage: React.FC = () => {
 
   const handleEditStudent = (studentId: string) => {
     // Navigate to the dynamic edit page for the specific student
-    router.push(`admin-dashboard/manage-user/${studentId}`);
+    router.push(`manage-user/${studentId}`);
   };
 
   if (loading) {
