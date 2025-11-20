@@ -1,0 +1,20 @@
+{
+  "name": "darul_alarqem",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nurezf/darul_alarqem.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/nurezf/darul_alarqem/issues"
+  },
+  "homepage": "https://github.com/nurezf/darul_alarqem#readme",
+  "description": ""
+}

@@ -40,6 +40,9 @@ const studentSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    filepath: {
+      type: String,
+    },
     progress: {
       type: [
         {
