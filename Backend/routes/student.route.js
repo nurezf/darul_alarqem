@@ -7,6 +7,7 @@ import {
   login,
   uploadScreenshot,
   getStudentById,
+  updateStudentStatus,
 } from "../controller/student.controller.js";
 import authUser from "../middleware/login.middleware.js";
 import Student from "../models/student.model.js";
@@ -25,6 +26,7 @@ router.post(
   uploadScreenshot
 ); // Upload screenshot for a Student
 router.put("/:id", updateStudent); // Update Student by ID
+router.put("/:id/status", updateStudentStatus); // Update Student status by ID
 router.delete("/:id", deleteStudent); // Delete Student by ID
 
 router.get("/:id", authUser, getStudentById);
