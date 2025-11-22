@@ -11,7 +11,7 @@ import {
   FaTimes,
 } from "react-icons/fa";
 import Image from "next/image";
-import logo from "../../../public/logo.png"
+import logo from "../../../public/logo.png";
 
 export default function NavBar() {
   const [isMobileMenuOpen, setMobileMenuOpen] = React.useState(true);
@@ -31,7 +31,7 @@ export default function NavBar() {
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center space-x-8">
             <Link
-              href="/home"
+              href="/student/home"
               className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
             >
               <FaBook />
