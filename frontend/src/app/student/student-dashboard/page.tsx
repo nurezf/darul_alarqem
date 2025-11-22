@@ -156,43 +156,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Enroll Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Enroll in a New Course</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onEnroll)} className="flex gap-4">
-              <FormField
-                control={form.control}
-                name="courseId"
-                render={({ field }) => (
-                  <FormItem className="flex-1">
-                    <FormLabel>Course</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a course" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="nazra-101">Nazra 101</SelectItem>
-                        <SelectItem value="tajweed-201">Tajweed 201</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="flex items-end">
-                <Button type="submit">Enroll</Button>
-              </div>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
-
       {/* Courses Grid */}
       <div className="">
         {courses.map((course) => (
