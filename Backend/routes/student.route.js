@@ -8,6 +8,7 @@ import {
   uploadScreenshot,
   getStudentById,
   updateStudentStatus,
+  studentStat,
 } from "../controller/student.controller.js";
 import authUser from "../middleware/login.middleware.js";
 import Student from "../models/student.model.js";
@@ -19,6 +20,7 @@ const router = express.Router();
 router.post("/login", login);
 router.get("/", getAllStudent); // Get all companies
 router.post("/", createStudent); // Create a new Student
+router.get("/stats", studentStat); // Get student statistics
 router.post(
   "/uploadScreenshot",
   authUser,

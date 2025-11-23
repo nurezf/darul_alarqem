@@ -261,3 +261,19 @@ export const updateStudentStatus = async (req, res) => {
       .json({ message: "Error updating student status", error: error.message });
   }
 };
+
+export const studentStat = async (req, res) => {
+  try {
+    const data = await Student.aggregate([
+      {
+        $group: {
+          _id: "$status",
+          total: { $sum: 1 },
+        },
+      },
+    ]);
+    res.status(200).json(data);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
