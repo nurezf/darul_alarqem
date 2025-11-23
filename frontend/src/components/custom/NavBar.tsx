@@ -12,6 +12,7 @@ import {
 } from "react-icons/fa";
 import Image from "next/image";
 import logo from "../../../public/logo.png";
+import { ModeToggle } from "./ModeToggle";
 
 export default function NavBar() {
   const [isMobileMenuOpen, setMobileMenuOpen] = React.useState(true);
@@ -68,6 +69,9 @@ export default function NavBar() {
             >
               ይመዝገቡ
             </Link>
+            <div className="mt-4 flex justify-center">
+              <ModeToggle />
+            </div>
           </nav>
 
           {/* Mobile Menu Button */}
