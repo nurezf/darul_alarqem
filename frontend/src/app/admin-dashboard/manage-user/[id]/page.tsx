@@ -32,10 +32,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-/**
- * Represents a student in the system, based on the Mongoose schema.
- * Password is intentionally omitted as it's not typically edited on a general profile page.
- */
 interface Student {
   _id: string;
   name: string;
@@ -48,7 +44,6 @@ interface Student {
   status: "approved" | "pending" | "rejected";
 }
 
-// Zod schema for validation when editing a student
 const editStudentSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Invalid email address"),
@@ -95,7 +90,6 @@ const EditStudentPage: React.FC = () => {
     },
   });
 
-  // Effect to fetch student data and populate the form
   useEffect(() => {
     const fetchStudent = async () => {
       const token = localStorage.getItem("admin-token");
@@ -130,7 +124,6 @@ const EditStudentPage: React.FC = () => {
 
         const data: Student = await response.json();
         setStudent(data);
-        // Set form default values with fetched data
         form.reset({
           name: data.name,
           email: data.email,
@@ -154,7 +147,6 @@ const EditStudentPage: React.FC = () => {
     fetchStudent();
   }, [studentId, router, form]);
 
-  // Handle form submission for updating student data
   const onSubmit = async (data: EditStudentFormData) => {
     setIsSubmitting(true);
     try {
@@ -176,7 +168,7 @@ const EditStudentPage: React.FC = () => {
       }
 
       toast.success("Student updated successfully!");
-      router.push("/admin-dashboard/manage-user"); // Redirect back to the student list
+      router.push("/admin-dashboard/manage-user");
     } catch (err: any) {
       toast.error("Failed to update student.", {
         description: err.message || "An unexpected error occurred.",
@@ -198,173 +190,235 @@ const EditStudentPage: React.FC = () => {
       </div>
     );
   }
+  // Replace your final return block with this styled version
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <Card className="max-w-xl w-full shadow-lg rounded-2xl">
-        <CardHeader>
-          <CardTitle className="text-xl font-semibold text-center">
-            Edit Student: {student.name}
-          </CardTitle>
-          <CardDescription className="text-center">
-            Update the student's information below.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto">
+        <Card className="w-full shadow-2xl rounded-3xl border border-gray-200 dark:border-white/20 bg-white/70 dark:bg-white/10 backdrop-blur-xl">
+          <CardHeader className="text-center space-y-2">
+            <CardTitle className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white">
+              ተማሪ አስተካክል፦{" "}
+              <span className="text-amber-600 dark:text-amber-400">
+                {student.name}
+              </span>
+            </CardTitle>
+            <CardDescription className="text-gray-600 dark:text-gray-400">
+              የተማሪውን መረጃ ከታች ያዘምኑ።
+            </CardDescription>
+          </CardHeader>
 
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input type="email" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+          <CardContent className="pt-2">
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6"
+              >
+                {/* Grid layout for inputs */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ስም</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            placeholder="ሙሉ ስም"
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Phone</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ኢሜይል</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="email"
+                            {...field}
+                            placeholder="name@example.com"
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <FormField
-                control={form.control}
-                name="address"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Address</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ስልክ</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            placeholder="+251 ..."
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <FormField
-                control={form.control}
-                name="age"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Age</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(parseInt(e.target.value))
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  <FormField
+                    control={form.control}
+                    name="address"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>አድራሻ</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            placeholder="ከተማ፣ ክልል..."
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <FormField
-                control={form.control}
-                name="gender"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Gender</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select gender" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="male">Male</SelectItem>
-                        <SelectItem value="female">Female</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  <FormField
+                    control={form.control}
+                    name="age"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ዕድሜ</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            {...field}
+                            onChange={(e) =>
+                              field.onChange(parseInt(e.target.value))
+                            }
+                            placeholder="ምሳ. 14"
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <FormField
-                control={form.control}
-                name="type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Program Type</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="hifth">Hifth</SelectItem>
-                        <SelectItem value="nazra">Nazra</SelectItem>
-                        <SelectItem value="tajweed">Tajweed</SelectItem>
-                        <SelectItem value="kitab">Kitab</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                  <FormField
+                    control={form.control}
+                    name="gender"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ጾታ</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          value={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500">
+                              <SelectValue placeholder="ጾታ ይምረጡ" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="male">ወንድ</SelectItem>
+                            <SelectItem value="female">ሴት</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
-              <FormField
-                control={form.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Status</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select status" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="approved">Approved</SelectItem>
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="rejected">Rejected</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                {/* Full width selects */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="type"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ፕሮግራም አይነት</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          value={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500">
+                              <SelectValue placeholder="አይነት ይምረጡ" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="hifth">Hifth</SelectItem>
+                            <SelectItem value="nazra">Nazra</SelectItem>
+                            <SelectItem value="tajweed">Tajweed</SelectItem>
+                            <SelectItem value="kitab">Kitab</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? "Updating..." : "Update Student"}
-              </Button>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+                  <FormField
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ሁኔታ</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          value={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500">
+                              <SelectValue placeholder="ሁኔታ ይምረጡ" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="approved">Approved</SelectItem>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="rejected">Rejected</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* Actions */}
+                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                  <Button
+                    type="submit"
+                    className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-bold px-6"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? "Updating..." : "Update Student"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full sm:w-auto"
+                    onClick={() => history.back()}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+
+        {/* Background glow */}
+        <div className="absolute inset-0 -z-10 blur-[120px] opacity-20 bg-gradient-to-r from-amber-500 to-yellow-400 pointer-events-none" />
+      </div>
     </div>
   );
 };
