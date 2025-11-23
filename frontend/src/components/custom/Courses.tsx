@@ -49,7 +49,7 @@ const YouTubeEmbed = ({ videoId }: { videoId: string }) => (
       src={`https://www.youtube.com/embed/${videoId}`}
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
       allowFullScreen
-      title="YouTube video player"
+      title="የዩቲዩብ ቪዲዮ ተመልካች"
     ></iframe>
   </div>
 );
@@ -66,7 +66,7 @@ const Courses = () => {
       try {
         const response = await fetch("http://localhost:4000/api/courses");
         if (!response.ok) {
-          throw new Error("Failed to fetch courses");
+          throw new Error("ኮርሶችን ማግኘት አልተሳካም");
         }
 
         const data: Course[] = await response.json();
@@ -92,7 +92,7 @@ const Courses = () => {
 
         setCategoryVideos(Array.from(videosMap.values()));
       } catch (error: any) {
-        toast.error("Error fetching courses", {
+        toast.error("ኮርሶችን ማግኘት አልተቻለም", {
           description: error.message,
         });
       } finally {
@@ -105,63 +105,73 @@ const Courses = () => {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto py-10 text-center text-gray-500">
-        Loading course samples...
+      <div className="container mx-auto py-10 text-center text-gray-500 dark:text-gray-400">
+        ኮርሶች በመጫን ላይ...
       </div>
     );
   }
 
   if (courses.length === 0) {
     return (
-      <div className="container mx-auto py-10 text-center text-gray-500">
-        No courses available.
+      <div className="container mx-auto py-10 text-center text-gray-500 dark:text-gray-400">
+        ምንም ኮርሶች አልተገኙም።
       </div>
     );
   }
 
   return (
-    <section id="courses" className="container mx-auto py-16 px-4">
-      <h2 className="text-3xl md:text-4xl font-extrabold text-center text-black mb-12">
-        የእኛ <span className="text-yellow-400">ኮርሶች</span>
+    <section
+      id="courses"
+      className="relative py-16 px-4 
+                 bg-gradient-to-b from-gray-50 to-gray-100 text-gray-900 
+                 dark:from-gray-900 dark:to-gray-800 dark:text-white transition-colors duration-500"
+    >
+      <h2 className="text-3xl md:text-4xl font-extrabold text-center mb-12">
+        የእኛ <span className="text-yellow-500 dark:text-yellow-400">ኮርሶች</span>
       </h2>
 
       {categoryVideos.length === 0 ? (
-        <p className="text-gray-500 text-center">
-          No course video samples available at the moment.
+        <p className="text-gray-500 dark:text-gray-400 text-center">
+          በአሁኑ ጊዜ የኮርስ ቪዲዮ ናሙናዎች አልተገኙም።
         </p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {categoryVideos.map((cv, index) => {
             const videoId = getYouTubeVideoId(cv.videoUrl);
             return (
-              <Card key={index} className="flex flex-col">
+              <Card
+                key={index}
+                className="flex flex-col bg-white/70 dark:bg-white/10 backdrop-blur-xl 
+                           border border-gray-200 dark:border-white/20 shadow-2xl 
+                           rounded-3xl hover:scale-105 transition-all duration-300"
+              >
                 <CardHeader>
-                  <CardTitle className="capitalize">
-                    {cv.category} Course Sample
+                  <CardTitle className="capitalize text-yellow-600 dark:text-yellow-400">
+                    {cv.category} ኮርስ ናሙና
                   </CardTitle>
-                  <CardDescription>{cv.courseTitle}</CardDescription>
+                  <CardDescription className="text-gray-700 dark:text-gray-300">
+                    {cv.courseTitle}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="flex-grow">
                   {videoId ? (
                     <YouTubeEmbed videoId={videoId} />
                   ) : (
-                    <div className="text-sm p-4 bg-muted rounded-md break-all text-gray-700">
-                      <p className="font-medium">Video not available</p>
-                      <p className="text-xs">
-                        (Invalid or unsupported video URL)
-                      </p>
+                    <div className="text-sm p-4 bg-muted rounded-md break-all text-gray-700 dark:text-gray-300">
+                      <p className="font-medium">ቪዲዮ አልተገኘም</p>
+                      <p className="text-xs">(የተሳሳተ ወይም ያልተደገፈ ቪዲዮ URL)</p>
                     </div>
                   )}
                 </CardContent>
                 <div className="p-6 pt-0">
                   <Link href="/register">
                     <Button
-                      className="w-full bg-yellow-500 hover:bg-yellow-600"
+                      className="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold"
                       onClick={() => {
                         router.push("student/register");
                       }}
                     >
-                      Enroll Now
+                      አሁን ይመዝገቡ
                     </Button>
                   </Link>
                 </div>
@@ -170,6 +180,12 @@ const Courses = () => {
           })}
         </div>
       )}
+
+      {/* Background Glow (dark mode only) */}
+      <div
+        className="absolute inset-0 -z-10 blur-[120px] opacity-30 
+                      bg-gradient-to-r from-yellow-400 to-amber-600 hidden dark:block"
+      ></div>
     </section>
   );
 };

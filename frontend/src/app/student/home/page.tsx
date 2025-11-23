@@ -4,6 +4,7 @@ import WhySectionLayout from "@/components/custom/WhySection";
 import Pricing from "@/components/custom/Pricing";
 import Courses from "@/components/custom/Courses";
 import QuranOfTheDay from "@/components/custom/QuranOfTheDay";
+import AboutUsSection from "@/components/custom/AboutUs";
 
 export default function Home() {
   return (
@@ -13,6 +14,7 @@ export default function Home() {
       <WhySectionLayout />
       <Pricing />
       <Courses />
+      <AboutUsSection />
     </div>
   );
 }
