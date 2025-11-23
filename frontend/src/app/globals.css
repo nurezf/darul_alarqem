@@ -6,6 +6,14 @@ html {
   scroll-behavior: smooth;
 }
 
+@import url("https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap");
+
+.arabic {
+  font-family: "Amiri Quran", serif;
+  line-height: 2.2;
+  font-size: 1.7rem;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
