@@ -248,51 +248,72 @@ export default function RegisterPage() {
       // error handled in createStudent
     }
   };
-
   return (
-    <div className="flex justify-center items-center min-h-screen p-6">
-      <Card className="w-full max-w-2xl p-6">
-        <Stepper step={step} total={totalSteps} titles={titles} />
+    <div className="flex justify-center items-center min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-6">
+      <Card className="w-full max-w-2xl rounded-3xl shadow-2xl border border-gray-200 dark:border-white/20 bg-white/70 dark:bg-white/10 backdrop-blur-xl p-6">
+        {/* Stepper */}
+        <div className="mb-6">
+          <Stepper step={step} total={totalSteps} titles={titles} />
+        </div>
 
         <CardHeader>
-          <CardTitle className="text-xl font-bold text-center">
+          <CardTitle className="text-2xl font-extrabold text-center text-gray-900 dark:text-white">
             የተማሪ ምዝገባ
           </CardTitle>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="mt-6">
           {/* STEP 1 */}
           {step === 1 && (
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 gap-5">
               <div>
                 <Label>ሙሉ ስም</Label>
-                <Input {...register("name")} />
+                <Input
+                  {...register("name")}
+                  className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                />
                 {errors.name && (
-                  <p className="text-sm text-red-500">{errors.name.message}</p>
+                  <p className="text-sm text-red-500 mt-1">
+                    {errors.name.message}
+                  </p>
                 )}
               </div>
 
               <div>
                 <Label>ኢሜይል</Label>
-                <Input type="email" {...register("email")} />
+                <Input
+                  type="email"
+                  {...register("email")}
+                  className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                />
                 {errors.email && (
-                  <p className="text-sm text-red-500">{errors.email.message}</p>
+                  <p className="text-sm text-red-500 mt-1">
+                    {errors.email.message}
+                  </p>
                 )}
               </div>
 
               <div>
                 <Label>ስልክ</Label>
-                <Input {...register("phone")} />
+                <Input
+                  {...register("phone")}
+                  className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                />
                 {errors.phone && (
-                  <p className="text-sm text-red-500">{errors.phone.message}</p>
+                  <p className="text-sm text-red-500 mt-1">
+                    {errors.phone.message}
+                  </p>
                 )}
               </div>
 
               <div>
                 <Label>አድራሻ</Label>
-                <Input {...register("address")} />
+                <Input
+                  {...register("address")}
+                  className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                />
                 {errors.address && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-sm text-red-500 mt-1">
                     {errors.address?.message}
                   </p>
                 )}
@@ -300,31 +321,41 @@ export default function RegisterPage() {
 
               <div>
                 <Label>ዕድሜ</Label>
-                <Input type="number" {...register("age")} />
+                <Input
+                  type="number"
+                  {...register("age")}
+                  className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                />
                 {errors.age && (
-                  <p className="text-sm text-red-500">{errors.age.message}</p>
+                  <p className="text-sm text-red-500 mt-1">
+                    {errors.age.message}
+                  </p>
                 )}
               </div>
 
-              <div className="flex justify-between mt-4">
+              <div className="flex justify-between mt-6">
                 <Button variant="outline" disabled>
                   ተመለስ
                 </Button>
-                <Button onClick={handleNext} disabled={!isStep1Valid()}>
+                <Button
+                  onClick={handleNext}
+                  disabled={!isStep1Valid()}
+                  className="bg-amber-600 hover:bg-amber-700 text-white font-bold px-6"
+                >
                   ቀጣይ
                 </Button>
               </div>
             </div>
           )}
 
-          {/* STEP 2 - program + password */}
+          {/* STEP 2 */}
           {step === 2 && (
-            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5">
               <div>
                 <Label>ፕሮግራም ይምረጡ</Label>
                 <select
                   {...register("type")}
-                  className="w-full rounded border p-2"
+                  className="w-full rounded-lg border px-3 py-2 bg-white/60 dark:bg-gray-900 focus:ring-2 focus:ring-amber-500"
                 >
                   <option value="hifth">ሂፍዝ</option>
                   <option value="nazra">ናዝራ</option>
@@ -332,7 +363,9 @@ export default function RegisterPage() {
                   <option value="kitab">ኪታብ</option>
                 </select>
                 {errors.type && (
-                  <p className="text-sm text-red-500">{errors.type.message}</p>
+                  <p className="text-sm text-red-500 mt-1">
+                    {errors.type.message}
+                  </p>
                 )}
               </div>
 
@@ -340,13 +373,13 @@ export default function RegisterPage() {
                 <Label>ፆታ</Label>
                 <select
                   {...register("gender")}
-                  className="w-full rounded border p-2"
+                  className="w-full rounded-lg border px-3 py-2 bg-white/60 dark:bg-gray-900 focus:ring-2 focus:ring-amber-500"
                 >
                   <option value="male">ወንድ</option>
                   <option value="female">ሴት</option>
                 </select>
                 {errors.gender && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-sm text-red-500 mt-1">
                     {errors.gender.message}
                   </p>
                 )}
@@ -354,9 +387,13 @@ export default function RegisterPage() {
 
               <div>
                 <Label>የይለፍ ቃል</Label>
-                <Input type="password" {...register("password")} />
+                <Input
+                  type="password"
+                  {...register("password")}
+                  className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                />
                 {errors.password && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-sm text-red-500 mt-1">
                     {errors.password.message}
                   </p>
                 )}
@@ -364,22 +401,26 @@ export default function RegisterPage() {
 
               <div>
                 <Label>የይለፍ ቃል እርስ በርስ</Label>
-                <Input type="password" {...register("confirmPassword")} />
+                <Input
+                  type="password"
+                  {...register("confirmPassword")}
+                  className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                />
                 {errors.confirmPassword && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-sm text-red-500 mt-1">
                     {errors.confirmPassword.message}
                   </p>
                 )}
               </div>
 
-              <div className="flex justify-between mt-4">
+              <div className="flex justify-between mt-6">
                 <Button variant="outline" type="button" onClick={handleBack}>
                   ተመለስ
                 </Button>
-
                 <Button
                   type="submit"
                   disabled={isSubmitting || !isStepPasswordValid()}
+                  className="bg-amber-600 hover:bg-amber-700 text-white font-bold px-6"
                 >
                   መመዝገብ
                 </Button>
@@ -387,26 +428,27 @@ export default function RegisterPage() {
             </form>
           )}
 
-          {/* STEP 3 - upload screenshot */}
+          {/* STEP 3 */}
           {step === 3 && (
-            <div className="grid gap-4">
+            <div className="grid gap-5">
               <div>
                 <Label>የክፍያ ማስረጃ (screenshot)</Label>
                 <Input
                   type="file"
                   accept="image/*"
                   onChange={(e) => setScreenshot(e.target.files?.[0] || null)}
+                  className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
                 />
               </div>
 
-              <div className="flex justify-between mt-4">
+              <div className="flex justify-between mt-6">
                 <Button variant="outline" onClick={handleBack}>
                   ተመለስ
                 </Button>
-
                 <Button
                   onClick={uploadScreenshot}
                   disabled={!screenshot || uploading}
+                  className="bg-amber-600 hover:bg-amber-700 text-white font-bold px-6"
                 >
                   {uploading ? "እየተስተካከለ..." : "መስሪያ ላይ ላክ"}
                 </Button>
@@ -415,6 +457,9 @@ export default function RegisterPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Background glow */}
+      <div className="absolute inset-0 -z-10 blur-[120px] opacity-20 bg-gradient-to-r from-amber-500 to-yellow-400 pointer-events-none" />
     </div>
   );
 }
