@@ -263,9 +263,21 @@ const ManageUsersPage: React.FC = () => {
       <div className="max-w-7xl mx-auto">
         {/* Page header */}
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white">
-            ተማሪዎችን አስተዳድር
-          </h1>
+          <div className="flex items-center gap-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => router.push("/admin-dashboard")}
+              className="hidden sm:inline-flex"
+            >
+              Back
+            </Button>
+
+            <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white">
+              ተማሪዎችን አስተዳድር
+            </h1>
+          </div>
+
           <span className="text-sm text-gray-600 dark:text-gray-400">
             Total: {filteredData.length}
           </span>

@@ -4,6 +4,7 @@ import {
   SidebarInset,
 } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
+import AdminBackButton from "@/components/custom/AdminBackButton";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <SidebarInset className="flex-1 min-w-0">
           <header className="flex h-14 items-center gap-2 px-4 border-b border-gray-200 dark:border-gray-800 bg-white/60 dark:bg-gray-900/60 backdrop-blur">
             <SidebarTrigger />
+            <AdminBackButton />
             <span className="text-sm text-gray-600 dark:text-gray-400">
               Admin dashboard
             </span>
