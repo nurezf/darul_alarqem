@@ -1,59 +1,43 @@
 "use client";
-
-
-import Image from "next/image";
-import logo from "../../../../public/logo.png"
-import useUserStore from "../../hooks/useUser"
-import {useRouter} from "next/navigation";
-import {useEffect, useState} from "react";
-import {v4 as uuid} from "uuid";
-
-const page = () => {
-
-  // @ts-ignore
-  const { fullName, setFullName } = useUserStore();
-  const [roomId,setRoomId]=useState("");
-  const router = useRouter();
-
-  useEffect(() => {
-    setFullName("");
-  },[])
-
-  return <div className="w-full h-screen">
-    <section className="bg-gray-50 text-black">
-      <div className="flex flex-col items-center justify-center gap-4">
-        <Image src={logo} alt="logo" width={200} height={200}/>
-        <div>
-          <h1 className="text-2xl font-bold text-black">welcome to video conferencing</h1>
-        </div>
-        <div className="flex gap-4 items-center justify-center">
-          <input type={"text"} placeholder={"enter full name"} id={"name"} className={"border-amber-500"}
-                 onChange={(e) => setFullName(e.target.value)}
-          />
-
-        </div>
-        <div>
-          {fullName && fullName.length > 3 && <>
-            <input type={"text"} placeholder={"enter room id"} id={"roomid"} className={"border-amber-500"}
-                   onChange={(e) => setRoomId(e.target.value)}
-            />
-            <button
-                onClick={() => router.push(`video/room/${roomId}`)}
-                className={"bg-amber-400 p-2"} disabled={!roomId}>join
-
-            </button>
-          </>
-          }
-        </div>
-        <div className="flex gap-4 items-center justify-center">
-          <h3 className={"text-blue-500"} onClick={() => router.push(`video/room/${uuid()}`)}> create new room?</h3>
-
-        </div>
-
-      </div>
-    </section>
-  </div>
-      ;
-};
-
-export default page;
+import * as React from "react";
+import useUserStore from "@/app/hooks/useUser"; // ← Correct import
+import { v4 as uuid } from "uuid";
+import { ZegoUIKitPrebuilt } from "@zegocloud/zego-uikit-prebuilt";
+export default function RoomPage({
+  params,
+}: {
+  params: Promise<{ roomId: string }>;
+}) {
+  const { fullName } = useUserStore(); // ⬅️ Unwrap params (Next.js 15+ requirement) const { roomId } = React.use(params); // Meeting initializer
+  const myMeeting = async (element: HTMLDivElement | null) => {
+    if (!element) return;
+    const appID = parseInt(process.env.NEXT_PUBLIC_ZEGO_APP_ID!);
+    const serverSecret = process.env.NEXT_PUBLIC_ZEGO_SERVER_SECRETE!;
+    const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(
+      appID,
+      serverSecret,
+      roomId,
+      uuid(),
+      fullName || "User" + Date.now(),
+      5000
+    );
+    const zp = ZegoUIKitPrebuilt.create(kitToken);
+    zp.joinRoom({
+      container: element,
+      sharedLinks: [
+        {
+          name: "Shareable link",
+          url: `${window.location.protocol}//${window.location.host}/${roomId}`,
+        },
+      ],
+      scenario: { mode: ZegoUIKitPrebuilt.VideoConference },
+    });
+  };
+  return (
+    <div
+      ref={myMeeting}
+      className="myCallContainer"
+      style={{ width: "100vw", height: "100vh" }}
+    ></div>
+  );
+}
