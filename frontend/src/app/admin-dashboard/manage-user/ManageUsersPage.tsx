@@ -169,6 +169,28 @@ const ManageUsersPage = () => {
     { accessorKey: "phone", header: "Phone" },
     { accessorKey: "type", header: "Course" },
 
+    // NEW: Status Column
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => {
+        const status = row.original.status;
+        return (
+          <Badge
+            className={
+              status === "approved"
+                ? "bg-green-600 text-white"
+                : status === "rejected"
+                ? "bg-red-600 text-white"
+                : "bg-yellow-600 text-white"
+            }
+          >
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </Badge>
+        );
+      },
+    },
+
     {
       id: "payment",
       header: "Payment",
