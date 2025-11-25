@@ -43,7 +43,13 @@ const deleteFromCloudinary = async (url) => {
 
 export const getAllStudent = async (req, res) => {
   try {
-    const student = await Student.find();
+    // Support filtering by course type and status via query params
+    // Example: GET /api/student?type=hifth&status=approved
+    const filter = {};
+    const { type, status } = req.query;
+    if (type) filter.type = type;
+    if (status) filter.status = status;
+    const student = await Student.find(filter);
     res.status(200).json(student);
   } catch (error) {
     res

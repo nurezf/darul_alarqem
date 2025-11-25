@@ -3,10 +3,8 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useForm as UseForm } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
 import {
   Card,
@@ -24,8 +22,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { toast } from "sonner";
-
-import { smoothScrollTo } from "@/utils/smoothScroll";
 
 // Zod schema for validation
 const formSchema = z.object({
@@ -51,7 +47,6 @@ export default function LoginPage() {
   const onSubmit = async (data: FormData) => {
     try {
       const response = await fetch("http://localhost:4000/api/student/login", {
-        // Replace with your API endpoint
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -61,52 +56,52 @@ export default function LoginPage() {
 
       if (response.ok) {
         localStorage.setItem("token", result.token);
-        toast.success("login successfully", {
-          description: result.name,
-        });
-        router.push("/student/student-dashboard"); // Navigates to the /dashboard page
+        toast.success("Login successful", { description: result.name });
+        router.push("/student/student-dashboard");
       } else {
-        toast.error("login faild", {
-          description: response.message,
-        });
+        toast.error("Login failed", { description: result.message });
       }
-    } catch (error) {
-      toast.error("login faild", {
-        description: error.message,
-      });
+    } catch (error: any) {
+      toast.error("Login failed", { description: error.message });
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 px-6">
+      <div className="w-full max-w-md space-y-8">
+        {/* Header */}
+        <div className="text-center">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white">
             Sign in to your account
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
             Or{" "}
             <a
               href="/register"
-              className="font-medium text-blue-600 hover:text-blue-500"
+              className="font-medium text-blue-600 hover:text-blue-800"
             >
               create a new account
             </a>
           </p>
         </div>
-        <Card>
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl">Login</CardTitle>
-            <CardDescription>
-              Enter your email below to login to your account
+
+        {/* Login Card */}
+        <Card className="rounded-3xl shadow-2xl border border-gray-200 dark:border-white/20 bg-white/70 dark:bg-white/10 backdrop-blur-xl">
+          <CardHeader className="space-y-1 text-center">
+            <CardTitle className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+              Login
+            </CardTitle>
+            <CardDescription className="text-gray-600 dark:text-gray-400">
+              Enter your credentials below
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
               <form
                 onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-4"
+                className="space-y-6"
               >
+                {/* Email */}
                 <FormField
                   control={form.control}
                   name="email"
@@ -114,12 +109,18 @@ export default function LoginPage() {
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input placeholder="john@example.com" {...field} />
+                        <Input
+                          placeholder="john@example.com"
+                          {...field}
+                          className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+
+                {/* Password */}
                 <FormField
                   control={form.control}
                   name="password"
@@ -131,13 +132,19 @@ export default function LoginPage() {
                           type="password"
                           placeholder="your password"
                           {...field}
+                          className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full">
+
+                {/* Submit */}
+                <Button
+                  type="submit"
+                  className="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg transition"
+                >
                   Sign in
                 </Button>
               </form>
@@ -145,6 +152,9 @@ export default function LoginPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Background Glow */}
+      <div className="absolute inset-0 -z-10 blur-[120px] opacity-20 bg-gradient-to-r from-amber-500 to-yellow-400 pointer-events-none" />
     </div>
   );
 }

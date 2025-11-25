@@ -12,6 +12,7 @@ import { jwtDecode } from "jwt-decode";
 import axios from "axios";
 import * as z from "zod";
 import CourseVideos from "@/components/CourseVideos";
+import ConferenceLinks from "@/components/ConferenceLinks";
 
 import {
   Form,
@@ -141,6 +142,7 @@ export default function DashboardPage() {
 
   return (
     <div className="container mx-auto p-4 space-y-8">
+      <ConferenceLinks token={localStorage.getItem("token")} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
         <h1 className="text-3xl font-bold">My Courses ({courses.length})</h1>

@@ -33,7 +33,7 @@ const items = [
     url: "/admin-dashboard/course-description",
     icon: PackageOpen,
   },
-  { title: "Conference Call", url: "/student/video", icon: Video },
+  { title: "Conference Call", url: "/admin-dashboard/send-mail", icon: Video },
   { title: "Search", url: "/admin-dashboard/search", icon: Search },
   { title: "Settings", url: "/admin-dashboard/settings", icon: Settings },
 ];
