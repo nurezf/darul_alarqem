@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Home, BookOpen, User } from "lucide-react";
+import { Menu, Home, BookOpen, User, Receipt } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { jwtDecode } from "jwt-decode";
 import {
@@ -42,8 +42,21 @@ export default function DashboardLayout({
 
   const navItems = [
     { title: "Dashboard", href: "/student/student-dashboard", icon: Home },
-    { title: "My Courses", href: "/student/student-dashboard/courses", icon: BookOpen },
-    { title: "Profile", href: "/student/student-dashboard/profile", icon: User },
+    {
+      title: "My Courses",
+      href: "/student/student-dashboard/courses",
+      icon: BookOpen,
+    },
+    {
+      title: "Profile",
+      href: "/student/student-dashboard/profile",
+      icon: User,
+    },
+    {
+      title: "Payment",
+      href: "/student/student-dashboard/payment",
+      icon: Receipt,
+    },
   ];
 
   return (

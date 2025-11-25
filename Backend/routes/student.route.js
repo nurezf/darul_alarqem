@@ -27,6 +27,21 @@ router.post(
   upload.single("screenshot"),
   uploadScreenshot
 ); // Upload screenshot for a Student
+router.post(
+  "/uploadPayment",
+  authUser,
+  upload.single("paymentDocument"),
+  (req, res, next) => {
+    import("../controller/student.controller.js").then((mod) =>
+      mod.uploadPayment(req, res, next)
+    );
+  }
+);
+router.get("/payment-info", authUser, (req, res, next) => {
+  import("../controller/student.controller.js").then((mod) =>
+    mod.getPaymentInfo(req, res, next)
+  );
+});
 router.put("/:id", updateStudent); // Update Student by ID
 router.put("/:id/status", updateStudentStatus); // Update Student status by ID
 router.delete("/:id", deleteStudent); // Delete Student by ID
