@@ -2,7 +2,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import VideoPlayer from "./VideoPlayer";
-import router from "next/router";
 import { useRouter } from "next/navigation";
 
 type Props = {
@@ -29,7 +28,6 @@ export default function CourseVideos({
   useEffect(() => {
     (async () => {
       if (!token) {
-        // no token: nothing to fetch, show UI (unlocked first video)
         setLoading(false);
         return;
       }
@@ -51,7 +49,7 @@ export default function CourseVideos({
         );
         setProgressMap(map);
 
-        // 🟢 Always unlock the first video by default
+        // Always unlock the first video by default
         let idx = 0;
         while (idx < videos.length && map[idx]?.completed) idx++;
         setActiveIndex(idx);
@@ -81,12 +79,8 @@ export default function CourseVideos({
         }
       );
 
-      console.log("Progress updated:", res.data);
       if (res.status === 200) {
-        router.refresh(); // ✅ since you imported router from next/router
-        // or better, use window.location.reload();
-      } else {
-        console.error("Unexpected response:", res.data);
+        router.refresh();
       }
     } catch (err) {
       console.error("Failed to update progress:", err);
@@ -101,35 +95,51 @@ export default function CourseVideos({
 
       if (next < videos.length) setActiveIndex(next);
     },
-
     [videos.length]
   );
 
   if (loading)
-    return <p className="text-sm text-gray-500">Loading progress...</p>;
+    return (
+      <p className="text-sm text-gray-500 dark:text-gray-400">
+        Loading progress...
+      </p>
+    );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {videos.map((v, idx) => {
         const isUnlocked =
-          idx === activeIndex || progressMap[idx]?.completed || idx === 0; // ✅ ensure first video always unlocked
+          idx === activeIndex || progressMap[idx]?.completed || idx === 0;
 
         return (
-          <div key={idx} className="border rounded p-2">
+          <div
+            key={idx}
+            className="rounded-2xl border border-gray-200 dark:border-white/20 bg-white/70 dark:bg-white/10 backdrop-blur-xl shadow-md p-4 transition hover:shadow-lg"
+          >
+            {/* Header */}
             <div className="flex justify-between items-center">
-              <div>Video {idx + 1}</div>
+              <div className="font-semibold text-gray-900 dark:text-white">
+                Video {idx + 1}
+              </div>
               <div>
                 {progressMap[idx]?.completed ? (
-                  <span className="text-green-600">Completed</span>
+                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-green-100 text-green-700">
+                    Completed
+                  </span>
+                ) : isUnlocked ? (
+                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-700">
+                    Unlocked
+                  </span>
                 ) : (
-                  <span className="text-orange-600">
-                    {isUnlocked ? "Unlocked" : "Locked"}
+                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-gray-200 text-gray-600">
+                    Locked
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="mt-2">
+            {/* Video / Locked message */}
+            <div className="mt-4">
               {isUnlocked ? (
                 <VideoPlayer
                   src={v}
@@ -138,11 +148,11 @@ export default function CourseVideos({
                   userId={userId}
                   token={token}
                   onComplete={handleComplete}
-                  autoplay={idx === activeIndex} // autoplay the currently active (unlocked) video
+                  autoplay={idx === activeIndex}
                   initialWatchedSeconds={progressMap[idx]?.watchedSeconds ?? 0}
                 />
               ) : (
-                <div className="p-6 bg-gray-50 rounded text-center text-sm text-gray-500">
+                <div className="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl text-center text-sm text-gray-500 dark:text-gray-400">
                   Complete previous videos to unlock this one.
                 </div>
               )}
