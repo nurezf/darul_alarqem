@@ -379,7 +379,11 @@ const ManageUsersPage = () => {
               </div>
               <div>
                 <b>Uploaded At:</b>{" "}
-                {new Date(selectedPayment.payment?.uploadedAt).toLocaleString()}
+                {selectedPayment.payment?.uploadedAt
+                  ? new Date(
+                      selectedPayment.payment.uploadedAt
+                    ).toLocaleString()
+                  : "N/A"}
               </div>
 
               <div>

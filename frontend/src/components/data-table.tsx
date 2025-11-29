@@ -39,6 +39,8 @@ import {
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  className?: string;
+  filterColumn?: string;
 }
 
 export function DataTable<TData, TValue>({

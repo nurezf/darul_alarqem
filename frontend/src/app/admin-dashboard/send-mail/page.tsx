@@ -4,15 +4,34 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 
+/* --------------------------------------------
+   👉 TYPE DEFINITIONS
+---------------------------------------------- */
+
+type Student = {
+  _id: string;
+  name: string;
+  email: string;
+  type: string;
+  status: string;
+};
+
+type Recipient = {
+  studentId: string;
+  email: string;
+};
+
+/* --------------------------------------------
+   👉 MAIN COMPONENT
+---------------------------------------------- */
+
 export default function AdminSendMailPage() {
-  const [students, setStudents] = useState<any[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
   const [title, setTitle] = useState("");
   const [roomId, setRoomId] = useState("");
-  const [selected, setSelected] = useState(new Set());
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [scheduledAt, setScheduledAt] = useState("");
-
   const [loading, setLoading] = useState(false);
-
   const [selectedType, setSelectedType] = useState("all");
 
   const [successModal, setSuccessModal] = useState({
@@ -22,54 +41,78 @@ export default function AdminSendMailPage() {
 
   const router = useRouter();
 
-  // Fetch students filtered by selectedType and only approved status
+  /* --------------------------------------------
+     👉 FETCH STUDENTS
+  ---------------------------------------------- */
+
   useEffect(() => {
     const fetchStudents = async () => {
       try {
         const params: any = { status: "approved" };
-        if (selectedType && selectedType !== "all") params.type = selectedType;
-        const res = await axios.get("http://localhost:4000/api/student", { params });
+        if (selectedType !== "all") params.type = selectedType;
+
+        const res = await axios.get<Student[]>(
+          "http://localhost:4000/api/student",
+          { params }
+        );
+
         setStudents(res.data || []);
       } catch (err) {
         console.error("Failed to load students", err);
       }
     };
+
     fetchStudents();
   }, [selectedType]);
 
+  /* --------------------------------------------
+     👉 TOGGLE STUDENT SELECTION
+  ---------------------------------------------- */
+
   const toggle = (id: string) => {
-    const s = new Set(selected);
-    if (s.has(id)) s.delete(id);
-    else s.add(id);
-    setSelected(s);
+    const updated = new Set(selected);
+    updated.has(id) ? updated.delete(id) : updated.add(id);
+    setSelected(updated);
   };
 
-  // Submit handler
+  /* --------------------------------------------
+     👉 SUBMIT HANDLER
+  ---------------------------------------------- */
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     const token = localStorage.getItem("admin-token");
 
-    const recipients: { studentId: string; email: string }[] = [];
+    const recipients: Recipient[] = [];
+
     for (const sid of selected) {
       const stu = students.find((s) => s._id === sid);
       if (stu) recipients.push({ studentId: sid, email: stu.email });
     }
 
     try {
-      const payload: any = { title, recipients, scheduledAt };
+      const payload: any = {
+        title,
+        recipients,
+        scheduledAt,
+      };
+
       if (roomId) payload.roomId = roomId;
 
       const res = await axios.post(
         "http://localhost:4000/api/conference",
         payload,
-        { headers: { Authorization: `Bearer ${token}` } }
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
 
       const createdRoomId = res.data.roomId;
 
-      // OPEN SUCCESS MODAL
       setSuccessModal({ open: true, roomId: createdRoomId });
 
       // Reset form
@@ -84,6 +127,10 @@ export default function AdminSendMailPage() {
       setLoading(false);
     }
   };
+
+  /* --------------------------------------------
+     👉 UI
+  ---------------------------------------------- */
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 py-10 px-6 flex justify-center">
@@ -138,30 +185,31 @@ export default function AdminSendMailPage() {
 
             {/* Recipients */}
             <div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end mb-3">
-            <div>
-              <label className="block font-semibold text-gray-800 dark:text-gray-200 mb-2">
-                Filter by Course Type
-              </label>
-              <select
-                value={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
-                className="w-full rounded-lg border px-3 py-2 bg-white/60 dark:bg-gray-900 focus:ring-2 focus:ring-amber-500"
-              >
-                <option value="all">All Types</option>
-                <option value="hifth">Hifth</option>
-                <option value="nazra">Nazra</option>
-                <option value="tajweed">Tajweed</option>
-                <option value="kitab">Kitab</option>
-              </select>
-            </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end mb-3">
+                <div>
+                  <label className="block font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                    Filter by Course Type
+                  </label>
+                  <select
+                    value={selectedType}
+                    onChange={(e) => setSelectedType(e.target.value)}
+                    className="w-full rounded-lg border px-3 py-2 bg-white/60 dark:bg-gray-900 focus:ring-2 focus:ring-amber-500"
+                  >
+                    <option value="all">All Types</option>
+                    <option value="hifth">Hifth</option>
+                    <option value="nazra">Nazra</option>
+                    <option value="tajweed">Tajweed</option>
+                    <option value="kitab">Kitab</option>
+                  </select>
+                </div>
 
-            <div className="md:col-span-2">
-              <label className="block font-semibold text-gray-800 dark:text-gray-200 mb-2">
-                Select Recipients (only approved students shown)
-              </label>
-            </div>
-          </div>
+                <div className="md:col-span-2">
+                  <label className="block font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                    Select Recipients (only approved students shown)
+                  </label>
+                </div>
+              </div>
+
               <div className="max-h-64 overflow-auto border rounded-lg p-3 bg-white/50 dark:bg-gray-900/50">
                 {students.map((s) => (
                   <label
@@ -187,13 +235,11 @@ export default function AdminSendMailPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className={`px-6 py-2 rounded-lg text-white font-bold transition
-                  ${
-                    loading
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-amber-600 hover:bg-amber-700"
-                  }
-                `}
+                className={`px-6 py-2 rounded-lg text-white font-bold transition ${
+                  loading
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-amber-600 hover:bg-amber-700"
+                }`}
               >
                 {loading ? "Creating..." : "Create & Send"}
               </button>
@@ -202,7 +248,7 @@ export default function AdminSendMailPage() {
         </div>
       </div>
 
-      {/* Background glow */}
+      {/* Background Glow */}
       <div className="absolute inset-0 -z-10 blur-[120px] opacity-20 bg-gradient-to-r from-amber-500 to-yellow-400 pointer-events-none" />
 
       {/* SUCCESS MODAL */}
@@ -212,7 +258,6 @@ export default function AdminSendMailPage() {
             <h3 className="text-xl font-bold mb-4 text-center text-gray-900 dark:text-white">
               🎉 Conference Created Successfully!
             </h3>
-
             <p className="text-center text-gray-700 dark:text-gray-300 mb-6">
               Room ID:{" "}
               <span className="font-semibold">{successModal.roomId}</span>

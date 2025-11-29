@@ -49,19 +49,20 @@ const editStudentSchema = z.object({
   email: z.string().email("Invalid email address"),
   phone: z.string().regex(/^\d{10,15}$/, "Phone number must be 10–15 digits"),
   address: z.string().min(3, "Address is too short"),
-  age: z.coerce
+  age: z
     .number()
     .int()
     .min(5, "Age must be at least 5")
     .max(100, "Age cannot exceed 100"),
-  gender: z.enum(["male", "female"], {
-    required_error: "Please select a gender",
-  }),
+
+  gender: z.enum(["male", "female"], { message: "Please select a gender" }),
+
   type: z.enum(["hifth", "nazra", "tajweed", "kitab"], {
-    required_error: "Please select a program type",
+    message: "Please select a program type",
   }),
+
   status: z.enum(["approved", "pending", "rejected"], {
-    required_error: "Please select a status",
+    message: "Please select a status",
   }),
 });
 
@@ -130,7 +131,10 @@ const EditStudentPage: React.FC = () => {
           phone: data.phone,
           address: data.address,
           age: data.age,
-          gender: data.gender,
+          gender:
+            data.gender === "male" || data.gender === "female"
+              ? data.gender
+              : undefined,
           type: data.type,
           status: data.status,
         });

@@ -30,9 +30,9 @@ const schema = z
       },
       { message: "እድሜ አገባ" }
     ),
-    gender: z.enum(["male", "female"], { required_error: "ፆታ ይምረጡ" }),
+    gender: z.enum(["male", "female"], { message: "ፆታ ይምረጡ" }),
     type: z.enum(["hifth", "nazra", "tajweed", "kitab"], {
-      required_error: "የፕሮግራሙን አይነት ይምረጡ",
+      message: "የፕሮግራሙን አይነት ይምረጡ",
     }),
     password: z.string().min(6, "የይለፍ ቃል ቢያንስ 6 ቁምፊ"),
     confirmPassword: z.string().min(6, "የይለፍ ቃል እርስ በርስ መሆን አለበት"),

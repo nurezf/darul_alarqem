@@ -16,28 +16,31 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 
+interface DecodedToken {
+  email: string;
+  _id: string;
+  role?: string;
+}
+
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [decode, setDecode] = useState({});
-
+  const [decode, setDecode] = useState<DecodedToken | null>(null);
   useEffect(() => {
     const token = localStorage.getItem("token");
-    console.log(token);
-    const decoded = jwtDecode(token);
-    setDecode(decoded);
-    console.log(decode);
-    // Optional: Fetch courses from API
-    // const fetchCourses = async () => {
-    //   const res = await fetch("/api/courses", { headers: { Authorization: `Bearer ${token}` } });
-    //   const data = await res.json();
-    //   setCourses(data);
-    // };
-    // if (token) fetchCourses();
+    if (!token) return;
+
+    try {
+      const decoded = jwtDecode<DecodedToken>(token);
+      setDecode(decoded);
+    } catch (error) {
+      console.error("Invalid token:", error);
+    }
   }, []);
+
   const pathname = usePathname();
 
   const navItems = [
@@ -96,7 +99,9 @@ export default function DashboardLayout({
             </SheetContent>
           </Sheet>
           <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
-            <h1 className="text-lg font-semibold">Welcome, {decode.email}</h1>
+            <h1 className="text-lg font-semibold">
+              Welcome, {decode?.email || "Student"}
+            </h1>
           </div>
         </div>
       </header>

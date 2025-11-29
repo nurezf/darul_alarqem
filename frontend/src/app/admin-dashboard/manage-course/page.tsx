@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Edit, Eye, Trash2 } from "lucide-react";
+import { ColumnDef } from "@tanstack/react-table";
 
 // Zod schema for course validation
 const courseSchema = z.object({
@@ -51,12 +52,14 @@ const courseSchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters"),
   schedule: z.string().min(1, "Schedule is required"),
   instructor: z.string().min(3, "Instructor name is required"),
-  price: z.coerce.number().min(0, "Price must be a positive number"),
+  price: z.number().min(0, "Price must be a positive number"),
   duration: z.string().min(1, "Duration is required"),
   image: z.string().url({ message: "Please enter a valid URL." }),
-  category: z.enum(["hith", "nazra", "tajweed", "kitab"], {
-    required_error: "You need to select a course category.",
-  }),
+  category: z
+    .enum(["hith", "nazra", "tajweed", "kitab"])
+    .refine((val) => !!val, {
+      message: "You need to select a course category.",
+    }),
   // For simplicity, we'll take a comma-separated string for video URLs
   videoUrl: z.string().min(1, "At least one video URL is required"),
 });
@@ -83,7 +86,7 @@ export default function AdminDashboardPage() {
       price: 0,
       duration: "",
       image: "",
-      category: undefined,
+      category: "tajweed",
       videoUrl: "",
     },
   });
@@ -104,9 +107,7 @@ export default function AdminDashboardPage() {
       const data = await response.json();
       setCourses(data);
     } catch (error) {
-      toast.error("Error fetching courses", {
-        description: error.message,
-      });
+      toast.error("Error fetching courses");
     }
   };
 
@@ -151,9 +152,7 @@ export default function AdminDashboardPage() {
       toast.success("Course created successfully!");
       form.reset();
     } catch (error) {
-      toast.error("Failed to create course", {
-        description: error.message,
-      });
+      toast.error("Failed to create course");
     } finally {
       setIsSubmitting(false);
     }
@@ -178,24 +177,37 @@ export default function AdminDashboardPage() {
       setCourses((prev) => prev.filter((course) => course._id !== courseId));
       toast.success("Course deleted successfully!");
     } catch (error) {
-      toast.error("Failed to delete course", {
-        description: error.message,
-      });
+      toast.error("Failed to delete course");
     }
   };
 
-  const columns = [
-    { accessorKey: "title", header: "Title" },
-    { accessorKey: "instructor", header: "Instructor" },
-    { accessorKey: "duration", header: "Duration" },
-    { accessorKey: "price", header: "Price" },
-    { accessorKey: "category", header: "Category" },
+  const columns: ColumnDef<Course>[] = [
+    {
+      accessorKey: "title",
+      header: "Title",
+    },
+    {
+      accessorKey: "instructor",
+      header: "Instructor",
+    },
+    {
+      accessorKey: "duration",
+      header: "Duration",
+    },
+    {
+      accessorKey: "price",
+      header: "Price",
+    },
+    {
+      accessorKey: "category",
+      header: "Category",
+    },
     {
       id: "actions",
       header: "Actions",
       cell: ({ row }) => {
         const course = row.original as Course;
-        console.log(course);
+
         return (
           <div className="flex items-center space-x-2">
             <Button
@@ -204,20 +216,20 @@ export default function AdminDashboardPage() {
               onClick={() => router.push(`manage-course/${course._id}`)}
             >
               <Eye className="h-4 w-4" />
-              <span className="sr-only">Manage Course</span>
             </Button>
+
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" size="icon">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </AlertDialogTrigger>
+
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete
-                    the course.
+                    This will permanently delete this course.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -290,7 +302,10 @@ export default function AdminDashboardPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Category</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue="">
+                        <Select
+                          onValueChange={field.onChange}
+                          value={field.value}
+                        >
                           <FormControl>
                             <SelectTrigger className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500">
                               <SelectValue placeholder="Select a category" />
@@ -470,7 +485,6 @@ export default function AdminDashboardPage() {
               <DataTable
                 columns={columns}
                 data={courses}
-                filterColumn="title"
                 className="min-w-[800px]"
               />
             </div>

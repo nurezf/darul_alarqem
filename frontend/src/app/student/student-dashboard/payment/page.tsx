@@ -3,18 +3,46 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
+// --------------------
+// Type Definitions
+// --------------------
+interface Account {
+  bank: string;
+  name: string;
+  accountNumber: string;
+}
+
+interface PaymentStatus {
+  status: string;
+  document?: string;
+  amount?: string;
+  uploadedAt?: string;
+}
+
+interface StudentInfo {
+  name: string;
+  category: string;
+  suggestedPrice?: number;
+  accounts: Account[];
+  paymentStatus?: PaymentStatus;
+}
+
+// --------------------
+// Component
+// --------------------
 export default function PaymentPage() {
-  const [info, setInfo] = useState<any>(null);
+  const [info, setInfo] = useState<StudentInfo | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [amount, setAmount] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Fetch student payment info
   useEffect(() => {
-    const fetch = async () => {
+    const fetchInfo = async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await axios.get(
+        const res = await axios.get<StudentInfo>(
           "http://localhost:4000/api/student/payment-info",
           {
             headers: { Authorization: `Bearer ${token}` },
@@ -25,9 +53,10 @@ export default function PaymentPage() {
         console.error(err);
       }
     };
-    fetch();
+    fetchInfo();
   }, []);
 
+  // Submit payment receipt
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!file) return alert("Please select a file");
@@ -39,7 +68,7 @@ export default function PaymentPage() {
       if (amount) fd.append("amount", amount);
       if (accountNumber) fd.append("accountNumber", accountNumber);
 
-      const res = await axios.post(
+      const res = await axios.post<{ payment: PaymentStatus }>(
         "http://localhost:4000/api/student/uploadPayment",
         fd,
         {
@@ -51,7 +80,9 @@ export default function PaymentPage() {
       );
 
       alert("Uploaded successfully");
-      setInfo((i) => ({ ...i, paymentStatus: res.data.payment }));
+      setInfo((prev) =>
+        prev ? { ...prev, paymentStatus: res.data.payment } : prev
+      );
     } catch (err: any) {
       console.error(err);
       alert(err?.response?.data?.message || "Upload failed");
@@ -60,6 +91,9 @@ export default function PaymentPage() {
     }
   };
 
+  // --------------------
+  // Render
+  // --------------------
   return (
     <div className="min-h-screen w-full bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 py-10 px-6 flex justify-center">
       <div className="w-full max-w-3xl space-y-6">
@@ -89,7 +123,7 @@ export default function PaymentPage() {
                 Accounts to deposit
               </h3>
               <ul className="space-y-2">
-                {info.accounts.map((a: any) => (
+                {info.accounts.map((a) => (
                   <li
                     key={a.accountNumber}
                     className="p-3 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-500/10 transition"
