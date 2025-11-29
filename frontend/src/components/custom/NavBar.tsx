@@ -7,79 +7,98 @@ import {
   FaInfoCircle,
   FaBars,
   FaPhoneAlt,
-  FaSchool,
   FaTimes,
 } from "react-icons/fa";
 import Image from "next/image";
-import logo from "../../../public/logo.png"
+import logo from "../../../public/logo.png";
+import { ModeToggle } from "./ModeToggle";
 
 export default function NavBar() {
-  const [isMobileMenuOpen, setMobileMenuOpen] = React.useState(true);
+  const [isMobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   return (
-    <header className="fixed w-full z-50 transition-all duration-300 bg-tertiary text-yellow-400 shadow-lg bg-white">
-      <div className="container mx-auto px-4 py-4">
+    <header
+      className="fixed w-full z-50 transition-all duration-300 
+                 bg-white/70 dark:bg-gray-900/80 backdrop-blur-xl 
+                 shadow-lg border-b border-gray-200 dark:border-gray-700"
+    >
+      <div className="container mx-auto px-6 py-4">
         <div className="flex justify-between items-center">
-          <Link href="/" className="flex items-center gap-2 text-yellow-400">
-            <Image src={logo} alt={"logo"} width={50} height={50} />
+          {/* Logo */}
+          <Link
+            href="/"
+            className="flex items-center gap-3 text-amber-600 dark:text-amber-400"
+          >
+            <Image
+              src={logo}
+              alt="logo"
+              width={50}
+              height={50}
+              className="rounded-lg shadow-md"
+            />
             <div>
               <span className="font-heading font-bold text-xl">ዳሩል አርቀም</span>
-              <span className="block text-xs font-medium">የቁርአን አካዳሚ</span>
+              <span className="block text-xs font-medium text-gray-600 dark:text-gray-400">
+                የቁርአን አካዳሚ
+              </span>
             </div>
           </Link>
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center space-x-8">
             <Link
-              href="/home"
-              className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
+              href="/student/home"
+              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200 
+                         hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
-              <FaBook />
-              መነሻ
+              <FaBook /> መነሻ
             </Link>
 
             <Link
-              href="home/#courses"
-              className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
+              href="/student/home#courses"
+              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200 
+                         hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
-              <FaBookOpen />
-              ኮርሶች
+              <FaBookOpen /> ኮርሶች
             </Link>
 
             <Link
-              href="home/#about"
-              className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
+              href="/student/home#about"
+              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200 
+                         hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
-              <FaInfoCircle />
-              ስለ እኛ
+              <FaInfoCircle /> ስለ እኛ
             </Link>
 
             <Link
-              href="home/contacts"
-              className="font-medium transition-colors duration-200 flex items-center gap-1 text-yellow-400 hover:text-gold"
+              href="/student/home/contacts"
+              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200 
+                         hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
-              <FaPhoneAlt />
-              አግኙን
+              <FaPhoneAlt /> አግኙን
             </Link>
 
             <Link
               href="/student/register"
-              className="bg-gold hover:bg-gold-dark text-yellow-400 rounded-full px-6 py-2 font-bold transition-colors duration-200"
+              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold 
+                         transition-colors shadow-md"
             >
               ይመዝገቡ
             </Link>
+
+            <ModeToggle />
           </nav>
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden text-current"
+            className="md:hidden text-gray-700 dark:text-gray-200"
             aria-label="Toggle menu"
             onClick={() => setMobileMenuOpen((val) => !val)}
           >
             {isMobileMenuOpen ? (
-              <FaBars className="text-xl" />
+              <FaTimes className="text-2xl" />
             ) : (
-              <FaTimes className="text-xl" />
+              <FaBars className="text-2xl" />
             )}
           </button>
         </div>
@@ -87,50 +106,50 @@ export default function NavBar() {
 
       {/* Mobile Nav */}
       <nav
-        className={`md:hidden ${
-          isMobileMenuOpen ? "hidden" : ""
-        } bg-white shadow-lg`}
+        className={`md:hidden ${isMobileMenuOpen ? "block" : "hidden"} 
+                    bg-white dark:bg-gray-900 shadow-lg backdrop-blur-xl`}
       >
-        <div className="container mx-auto px-4 py-3 text-yellow-400">
-          <div className="flex flex-col space-y-3">
+        <div className="container mx-auto px-6 py-4 text-gray-700 dark:text-gray-200">
+          <div className="flex flex-col space-y-4">
             <Link
-              href="/#home"
-              className="text-yellow-400 hover:text-gold py-2 flex items-center gap-2"
+              href="/student/home"
+              className="flex items-center gap-2 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
-              <FaBook />
-              መነሻ
+              <FaBook /> መነሻ
             </Link>
 
             <Link
-              href="/#courses"
-              className="text-yellow-400 hover:text-gold py-2 flex items-center gap-2"
+              href="/student/home#courses"
+              className="flex items-center gap-2 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
-              <FaBookOpen />
-              ኮርሶች
+              <FaBookOpen /> ኮርሶች
             </Link>
 
             <Link
-              href="/#about"
-              className="text-yellow-400 hover:text-gold py-2 flex items-center gap-2"
+              href="/student/home#about"
+              className="flex items-center gap-2 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
-              <FaInfoCircle />
-              ስለ እኛ
+              <FaInfoCircle /> ስለ እኛ
             </Link>
 
             <Link
-              href="/contacts"
-              className="text-yellow-400 hover:text-gold py-2 flex items-center gap-2"
+              href="/student/home/contacts"
+              className="flex items-center gap-2 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
-              <FaPhoneAlt />
-              አግኙን
+              <FaPhoneAlt /> አግኙን
             </Link>
 
             <Link
-              href="/register"
-              className="bg-gold hover:bg-gold-dark text-yellow-400 rounded-full px-6 py-2 font-bold transition-colors duration-200 inline-block text-center mt-2"
+              href="/student/register"
+              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold 
+                         transition-colors shadow-md text-center"
             >
               ይመዝገቡ
             </Link>
+
+            <div className="mt-4">
+              <ModeToggle />
+            </div>
           </div>
         </div>
       </nav>

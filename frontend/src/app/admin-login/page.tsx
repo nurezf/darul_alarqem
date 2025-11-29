@@ -60,11 +60,10 @@ export default function AdminLoginPage() {
         throw new Error(result.message || "Login failed");
       }
 
-      // Store the token and redirect
       localStorage.setItem("admin-token", result.token);
       toast.success("Login successful!");
       router.push("/admin-dashboard");
-    } catch (error) {
+    } catch (error: any) {
       toast.error("Login Failed", {
         description: error.message,
       });
@@ -74,54 +73,73 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Admin Login</CardTitle>
-          <CardDescription>
-            Enter your credentials to access the dashboard.
+    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 px-6">
+      <Card className="w-full max-w-sm rounded-3xl shadow-2xl border border-gray-200 dark:border-white/20 bg-white/70 dark:bg-white/10 backdrop-blur-xl">
+        <CardHeader className="text-center space-y-2">
+          <CardTitle className="text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+            Admin Login
+          </CardTitle>
+          <CardDescription className="text-gray-600 dark:text-gray-400">
+            Enter your credentials to access the dashboard
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+              {/* Username */}
               <FormField
                 control={form.control}
                 name="username"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Username</FormLabel>
-                    <FormControl>
-                      <Input placeholder="admin" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel className="font-medium">Username</FormLabel>
                     <FormControl>
                       <Input
-                        type="password"
-                        placeholder="••••••••"
+                        placeholder="admin"
                         {...field}
+                        className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+
+              {/* Password */}
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="font-medium">Password</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        placeholder="••••••••"
+                        {...field}
+                        className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Submit */}
+              <Button
+                type="submit"
+                className="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg transition disabled:opacity-50"
+                disabled={isSubmitting}
+              >
                 {isSubmitting ? "Logging in..." : "Login"}
               </Button>
             </form>
           </Form>
         </CardContent>
       </Card>
+
+      {/* Background glow */}
+      <div className="absolute inset-0 -z-10 blur-[120px] opacity-20 bg-gradient-to-r from-amber-500 to-yellow-400 pointer-events-none" />
     </div>
   );
 }

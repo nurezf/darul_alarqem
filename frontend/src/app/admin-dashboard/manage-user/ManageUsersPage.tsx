@@ -1,21 +1,71 @@
 "use client";
-import React from "react";
+
+import React, { useState, useEffect } from "react";
+import {
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+} from "@tanstack/react-table";
+
 import { useRouter } from "next/navigation";
+
 import {
   Table,
-  TableBody,
-  TableCell,
-  TableHead,
   TableHeader,
   TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
 } from "@/components/ui/table";
+
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 
-/**
- * Represents a student in the system, based on the Mongoose schema.
- */
+import {
+  Dialog,
+  DialogHeader,
+  DialogTitle,
+  DialogContent,
+} from "@/components/ui/dialog";
+
+import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+
+import { FaCheck, FaTimes, FaEdit, FaTrash, FaMoneyBill } from "react-icons/fa";
+
+// ----------------------
+// TYPES
+// ----------------------
+interface PaymentData {
+  status: string;
+  document: string;
+  amount: number;
+  accountNumber: string;
+  category: string;
+  uploadedAt: string;
+}
+
+interface ProgressItem {
+  _id: string;
+  courseId: string;
+  videoIndex: number;
+  watchedSeconds: number;
+  durationSeconds: number;
+  completed: boolean;
+  lastSeenAt: string;
+}
+
 interface Student {
   _id: string;
   name: string;
@@ -25,159 +75,374 @@ interface Student {
   gender: string;
   type: "hifth" | "nazra" | "tajweed" | "kitab";
   status: "approved" | "pending" | "rejected";
+  filepath?: string;
+  payment?: PaymentData;
+  progress: ProgressItem[];
 }
 
-// --- Component ---
+const ManageUsersPage = () => {
+  const [students, setStudents] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
 
-/**
- * Admin page for managing system students.
- * Displays students in a table and allows for actions like editing and deleting.
- */
-const ManageUsersPage: React.FC = () => {
-  const [students, setStudents] = React.useState<Student[]>([]);
-  const [loading, setLoading] = React.useState<boolean>(true);
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [globalFilter, setGlobalFilter] = useState("");
+  const [filterType, setFilterType] = useState("all");
+
+  const [selectedProgress, setSelectedProgress] = useState<Student | null>(
+    null
+  );
+  const [selectedPayment, setSelectedPayment] = useState<Student | null>(null);
+
   const router = useRouter();
 
-  React.useEffect(() => {
-    const loadStudents = async () => {
+  // ---------------------- LOAD STUDENTS ----------------------
+  useEffect(() => {
+    const load = async () => {
       const token = localStorage.getItem("admin-token");
       if (!token) {
-        toast.error("Access Denied", {
-          description: "Please log in to access this page.",
-        });
         router.push("/admin-login");
         return;
       }
 
       try {
         setLoading(true);
-        const response = await fetch("http://localhost:4000/api/student", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        const res = await fetch("http://localhost:4000/api/student", {
+          headers: { Authorization: `Bearer ${token}` },
         });
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch students");
-        }
-
-        const data = await response.json();
-        setStudents(data);
-      } catch (err) {
-        toast.error(
-          "Failed to fetch students.",
-          // @ts-ignore
-          { description: err.message }
-        );
-        console.error(err);
+        setStudents(await res.json());
+      } catch {
+        toast.error("Failed to load students");
       } finally {
         setLoading(false);
       }
     };
-
-    loadStudents();
+    load();
   }, [router]);
 
-  const handleDeleteStudent = async (studentId: string) => {
-    if (window.confirm("Are you sure you want to delete this student?")) {
-      try {
-        const token = localStorage.getItem("admin-token");
-        const response = await fetch(
-          `http://localhost:4000/api/student/${studentId}`,
-          {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
+  // ---------------------- UPDATE STATUS ----------------------
+  const updateStatus = async (id: string, status: "approved" | "rejected") => {
+    try {
+      const token = localStorage.getItem("admin-token");
 
-        if (!response.ok) {
-          throw new Error("Failed to delete student from server.");
-        }
+      await fetch(`http://localhost:4000/api/student/${id}/status`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status }),
+      });
 
-        setStudents((currentStudents) =>
-          currentStudents.filter((student) => student._id !== studentId)
-        );
-        toast.success("Student deleted successfully!");
-      } catch (err) {
-        toast.error(
-          "Failed to delete student.",
-          // @ts-ignore
-          { description: err.message }
-        );
-        console.error(err);
-      }
+      setStudents((prev) =>
+        prev.map((s) => (s._id === id ? { ...s, status } : s))
+      );
+
+      toast.success("Status updated successfully");
+    } catch {
+      toast.error("Failed to update status");
     }
   };
 
-  const handleEditStudent = (studentId: string) => {
-    // Navigate to the dynamic edit page for the specific student
-    router.push(`admin-dashboard/manage-user/${studentId}`);
+  // ---------------------- DELETE ----------------------
+  const deleteStudent = async (id: string) => {
+    if (!confirm("Delete student?")) return;
+
+    try {
+      const token = localStorage.getItem("admin-token");
+
+      await fetch(`http://localhost:4000/api/student/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      setStudents((prev) => prev.filter((s) => s._id !== id));
+    } catch {
+      toast.error("Failed to delete");
+    }
   };
 
-  if (loading) {
-    return <div className="p-8">Loading students...</div>;
-  }
+  // ---------------------- COLUMNS ----------------------
+  const columns: ColumnDef<Student>[] = [
+    { accessorKey: "name", header: "Name" },
+    { accessorKey: "email", header: "Email" },
+    { accessorKey: "phone", header: "Phone" },
+    { accessorKey: "type", header: "Course" },
 
+    // NEW: Status Column
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => {
+        const status = row.original.status;
+        return (
+          <Badge
+            className={
+              status === "approved"
+                ? "bg-green-600 text-white"
+                : status === "rejected"
+                ? "bg-red-600 text-white"
+                : "bg-yellow-600 text-white"
+            }
+          >
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </Badge>
+        );
+      },
+    },
+
+    {
+      id: "payment",
+      header: "Payment",
+      cell: ({ row }) =>
+        row.original.payment ? (
+          <Button
+            size="sm"
+            className="bg-blue-600 text-white"
+            onClick={() => setSelectedPayment(row.original)}
+          >
+            <FaMoneyBill className="mr-1" /> View
+          </Button>
+        ) : (
+          <span className="text-gray-400">No Payment</span>
+        ),
+    },
+
+    {
+      id: "actions",
+      header: "Actions",
+      cell: ({ row }) => {
+        const s = row.original;
+        return (
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setSelectedProgress(s)}
+            >
+              Progress
+            </Button>
+
+            <Button
+              size="sm"
+              onClick={() => updateStatus(s._id, "approved")}
+              className="bg-green-600 text-white"
+            >
+              <FaCheck />
+            </Button>
+
+            <Button
+              size="sm"
+              onClick={() => updateStatus(s._id, "rejected")}
+              className="bg-yellow-600 text-white"
+            >
+              <FaTimes />
+            </Button>
+
+            <Button
+              size="sm"
+              className="bg-red-600 text-white"
+              onClick={() => deleteStudent(s._id)}
+            >
+              <FaTrash />
+            </Button>
+          </div>
+        );
+      },
+    },
+  ];
+
+  // ---------------------- FILTER ----------------------
+  const filtered =
+    filterType === "all"
+      ? students
+      : students.filter((s) => s.type === filterType);
+
+  const table = useReactTable({
+    data: filtered,
+    columns,
+    state: { sorting, globalFilter },
+    onSortingChange: setSorting,
+    onGlobalFilterChange: setGlobalFilter,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+  });
+
+  // ---------------------- PAGE RETURN ----------------------
   return (
-    <div className="p-8">
-      {" "}
-      {/* Using Tailwind CSS class for padding, common with shadcn */}
-      <h1 className="text-2xl font-bold mb-4">Manage Students</h1>
-      <Table className="mt-4">
-        {" "}
-        {/* Added margin-top for spacing */}
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Phone</TableHead>
-            <TableHead>Course Type</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Actions</TableHead>{" "}
-            {/* Align actions to the right */}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {students.map((student) => (
-            <TableRow key={student._id}>
-              <TableCell className="font-medium">{student.name}</TableCell>
-              <TableCell>{student.email}</TableCell>
-              <TableCell>{student.phone}</TableCell>
-              <TableCell>{student.type}</TableCell>
-              <TableCell>
-                <Badge
-                  variant={
-                    student.status === "approved"
-                      ? "default"
-                      : student.status === "rejected"
-                      ? "destructive"
-                      : "secondary"
-                  }
-                >
-                  {student.status}
-                </Badge>
-              </TableCell>
-              <TableCell className="text-right">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleEditStudent(student._id)}
-                  className="mr-2"
-                >
-                  Edit
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => handleDeleteStudent(student._id)}
-                >
-                  Delete
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+    <div className="p-8 bg-gray-100 min-h-screen">
+      <div className="max-w-7xl mx-auto">
+        {/* HEADER */}
+        <div className="flex justify-between mb-4">
+          <h1 className="text-3xl font-bold">Manage Students</h1>
+        </div>
+
+        {/* FILTERS */}
+        <div className="bg-white p-4 rounded-xl shadow mb-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Input
+            placeholder="Search..."
+            value={globalFilter}
+            onChange={(e) => setGlobalFilter(e.target.value)}
+          />
+
+          <Select defaultValue="all" onValueChange={setFilterType}>
+            <SelectTrigger>Filter by course</SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="hifth">Hifth</SelectItem>
+              <SelectItem value="nazra">Nazra</SelectItem>
+              <SelectItem value="tajweed">Tajweed</SelectItem>
+              <SelectItem value="kitab">Kitab</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* TABLE */}
+        <div className="bg-white p-4 rounded-xl shadow overflow-x-auto">
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((hg) => (
+                <TableRow key={hg.id}>
+                  {hg.headers.map((h) => (
+                    <TableHead key={h.id}>
+                      {flexRender(h.column.columnDef.header, h.getContext())}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+
+            <TableBody>
+              {table.getRowModel().rows.map((row) => (
+                <TableRow key={row.id}>
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+
+        {/* PAGINATION */}
+        <div className="flex justify-center gap-3 py-6">
+          <Button
+            variant="outline"
+            disabled={!table.getCanPreviousPage()}
+            onClick={() => table.previousPage()}
+          >
+            Prev
+          </Button>
+
+          <span>
+            Page {table.getState().pagination.pageIndex + 1} of{" "}
+            {table.getPageCount()}
+          </span>
+
+          <Button
+            variant="outline"
+            disabled={!table.getCanNextPage()}
+            onClick={() => table.nextPage()}
+          >
+            Next
+          </Button>
+        </div>
+      </div>
+
+      {/* ---------------------- PAYMENT DIALOG ---------------------- */}
+      {selectedPayment && (
+        <Dialog open onOpenChange={() => setSelectedPayment(null)}>
+          <DialogContent className="max-w-lg p-6">
+            <DialogHeader>
+              <DialogTitle>Payment Detail</DialogTitle>
+            </DialogHeader>
+
+            <div className="space-y-2">
+              <div>
+                <b>Status:</b> {selectedPayment.payment?.status}
+              </div>
+              <div>
+                <b>Amount:</b> ${selectedPayment.payment?.amount}
+              </div>
+              <div>
+                <b>Account Number:</b> {selectedPayment.payment?.accountNumber}
+              </div>
+              <div>
+                <b>Category:</b> {selectedPayment.payment?.category}
+              </div>
+              <div>
+                <b>Uploaded At:</b>{" "}
+                {selectedPayment.payment?.uploadedAt
+                  ? new Date(
+                      selectedPayment.payment.uploadedAt
+                    ).toLocaleString()
+                  : "N/A"}
+              </div>
+
+              <div>
+                <b>Document:</b>
+                <img
+                  src={selectedPayment.payment?.document}
+                  className="w-[60%] h-[60vh] rounded-lg mt-2 border"
+                />
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* ---------------------- PROGRESS DIALOG ---------------------- */}
+      {selectedProgress && (
+        <Dialog open onOpenChange={() => setSelectedProgress(null)}>
+          <DialogContent className="max-w-3xl p-6">
+            <DialogHeader>
+              <DialogTitle>Progress – {selectedProgress.name}</DialogTitle>
+            </DialogHeader>
+
+            <div className="space-y-4 max-h-[400px] overflow-y-auto">
+              {selectedProgress.progress.map((item) => {
+                const percent = item.durationSeconds
+                  ? Math.round(
+                      (item.watchedSeconds / item.durationSeconds) * 100
+                    )
+                  : 0;
+
+                return (
+                  <div
+                    key={item._id}
+                    className="p-4 bg-gray-100 rounded-lg shadow flex justify-between"
+                  >
+                    <div>
+                      <div className="font-bold">
+                        Video {item.videoIndex + 1}
+                      </div>
+                      <div>Progress: {percent}%</div>
+                      <div className="text-xs">
+                        Last Seen: {new Date(item.lastSeenAt).toLocaleString()}
+                      </div>
+                    </div>
+
+                    <Badge
+                      className={
+                        item.completed ? "bg-green-600" : "bg-yellow-600"
+                      }
+                    >
+                      {item.completed ? "Completed" : "In Progress"}
+                    </Badge>
+                  </div>
+                );
+              })}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 };

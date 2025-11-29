@@ -5,256 +5,265 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { useRouter } from "next/navigation";
-
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
+import Stepper from "@/components/stepper";
+import useUserStore from "@/store/userStore";
 
-// ✅ Zod schema for validation with Amharic messages
-const studentSchema = z.object({
-  name: z.string().min(2, "ስም ቢያንስ 2 ፊደላት መሆን አለበት"),
-  email: z.string().email("የማያገለግል ኢሜይል"),
-  password: z.string().min(6, "የይለፍ ቃል ቢያንስ 6 ቁምፊዎች መሆን አለበት"),
-  phone: z.string().regex(/^\d{10,15}$/, "የስልክ ቁጥር ከ10-15 አሃዞች መሆን አለበት"),
-  address: z.string().min(3, "አድራሻው በጣም አጭር ነው"),
-  gender: z.enum(["male", "female"], { required_error: "እባክዎ ጾታ ይምረጡ" }),
-  type: z.enum(["hifth", "nazra", "tajweed", "kitab"], {
-    required_error: "እባክዎ የፕሮግራም አይነት ይምረጡ",
-  }),
-  age: z
-    .string()
-    .refine((val) => Number(val) > 4 && Number(val) < 100, "የማያገለግል ዕድሜ"),
-  status: z.string().default("pending"),
-});
+// ----------------------
+// VALIDATION SCHEMA
+// ----------------------
+const schema = z
+  .object({
+    name: z.string().min(2, "ስም ቢያንስ 2 ፊደላት መሆን አለበት"),
+    email: z.string().email("እባክዎ ትክክለኛ ኢሜይል ያስገቡ"),
+    phone: z.string().regex(/^\d{9,15}$/, "ስልክ ቁጥር 9-15 ቁምፊ መሆን አለበት"),
+    address: z.string().min(3, "አድራሻ ቢያንስ 3 ፊደላት"),
+    age: z.string().refine(
+      (v) => {
+        const n = Number(v);
+        return !isNaN(n) && n > 4 && n < 120;
+      },
+      { message: "እድሜ አገባ" }
+    ),
+    gender: z.enum(["male", "female"], { message: "ፆታ ይምረጡ" }),
+    type: z.enum(["hifth", "nazra", "tajweed", "kitab"], {
+      message: "የፕሮግራሙን አይነት ይምረጡ",
+    }),
+    password: z.string().min(6, "የይለፍ ቃል ቢያንስ 6 ቁምፊ"),
+    confirmPassword: z.string().min(6, "የይለፍ ቃል እርስ በርስ መሆን አለበት"),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "የይለፍ ቃል አይመሳሰልም!",
+  });
 
-type StudentFormData = z.infer<typeof studentSchema>;
+type FormValues = z.infer<typeof schema>;
 
-export default function CreateStudentForm() {
+export default function RegisterPage() {
   const router = useRouter();
-  const [language, setLanguage] = useState("en"); // 'en' or 'am'
+  const setUser = useUserStore((s) => s.setUser);
+  const setToken = useUserStore((s) => s.setToken);
+
+  const [step, setStep] = useState<number>(1);
+  const totalSteps = 2;
 
   const {
     register,
     handleSubmit,
-    reset,
-    setValue,
+    watch,
     formState: { errors, isSubmitting },
-  } = useForm<StudentFormData>({
-    resolver: zodResolver(studentSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      password: "",
-      phone: "",
-      address: "",
-      gender: "",
-      type: "",
-      age: "",
-      status: "pending",
-    },
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    mode: "onChange",
   });
 
-  const onSubmit = async (data: StudentFormData) => {
+  const watchAll = watch();
+
+  // --------------- Step Validations ----------------
+  const isStep1Valid = () =>
+    watchAll.name?.length >= 2 &&
+    watchAll.email &&
+    /^\d{9,15}$/.test(watchAll.phone ?? "") &&
+    watchAll.address?.length >= 3 &&
+    Number(watchAll.age) > 4;
+
+  const isStep2Valid = () =>
+    watchAll.type &&
+    watchAll.gender &&
+    watchAll.password?.length >= 6 &&
+    watchAll.password === watchAll.confirmPassword;
+
+  // ----------------- Create Student ----------------
+  const createStudent = async (data: FormValues) => {
     try {
+      const payload = {
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        phone: data.phone,
+        address: data.address,
+        age: data.age,
+        gender: data.gender,
+        type: data.type,
+        status: "pending",
+      };
+
       const res = await fetch("http://localhost:4000/api/student", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
 
-      console.log(res);
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.message || "Server Error");
 
-      if (!res.ok) throw new Error("Failed to create student");
-      const result = await res.json();
-      console.log(result.token);
+      const { token, student } = json;
 
-      localStorage.setItem("token", result.token);
+      localStorage.setItem("token", token);
+      setToken(token);
+      setUser(student);
 
-      console.log("Student created:", result);
-      toast.success("Student created successfully", {
-        description: result.name,
-      });
+      toast.success("ምዝገባ ተሳክቷል!");
+
       router.push("/student/student-dashboard");
-      reset();
     } catch (err: any) {
-      toast.error("Error creating student", {
-        description: err.message,
-      });
+      toast.error(err.message || "አልተሳካም");
     }
   };
 
-  const t = (en: string, am: string) => (language === "en" ? en : am);
+  // ----------------- Steps Navigation ----------------
+  const handleNext = () => {
+    if (step === 1 && !isStep1Valid()) {
+      toast.error("እባክዎ የመጀመሪያውን መረጃ ይሙሉ");
+      return;
+    }
+    setStep(2);
+  };
+
+  const handleBack = () => {
+    if (step > 1) setStep(step - 1);
+  };
+
+  // ----------------- Submit ----------------
+  const onSubmit = async (data: FormValues) => {
+    if (!isStep2Valid()) {
+      toast.error("የተጨማሪ መረጃዎችን ተጠንቀቁ");
+      return;
+    }
+    await createStudent(data);
+  };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-xl border shadow-sm">
+    <div className="flex justify-center items-center min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-6">
+      <Card className="w-full max-w-2xl rounded-3xl shadow-2xl border border-gray-200 dark:border-white/20 bg-white/70 dark:bg-white/10 backdrop-blur-xl p-6">
+        <div className="mb-6">
+          <Stepper
+            step={step}
+            total={totalSteps}
+            titles={["መረጃ", "ፕሮግራም & የይለፍ ቃል"]}
+          />
+        </div>
+
         <CardHeader>
-          <div className="flex justify-between items-center">
-            <CardTitle className="text-2xl font-bold text-center flex-1">
-              {t("Create Account", "መለያ ፍጠር")}
-            </CardTitle>
-            <Select onValueChange={setLanguage} defaultValue="en">
-              <SelectTrigger className="w-24">
-                <SelectValue placeholder="Language" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="en">English</SelectItem>
-                <SelectItem value="am">አማርኛ</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <CardTitle className="text-2xl font-extrabold text-center text-gray-900 dark:text-white">
+            የተማሪ ምዝገባ
+          </CardTitle>
         </CardHeader>
-        <CardContent>
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="grid grid-cols-1 md:grid-cols-2 gap-4"
-          >
-            {/* Name */}
-            <div>
-              <Label htmlFor="name">{t("Name", "ስም")}</Label>
-              <Input
-                {...register("name")}
-                placeholder={t("Enter your name", "ስምዎን ያስገቡ")}
-              />
-              {errors.name && (
-                <p className="text-sm text-red-500">{errors.name.message}</p>
-              )}
-            </div>
 
-            {/* Email */}
-            <div>
-              <Label htmlFor="email">{t("Email", "ኢሜይል")}</Label>
-              <Input
-                type="email"
-                {...register("email")}
-                placeholder={t("Enter your email", "ኢሜይልዎን ያስገቡ")}
-              />
-              {errors.email && (
-                <p className="text-sm text-red-500">{errors.email.message}</p>
-              )}
-            </div>
+        <CardContent className="mt-6">
+          {/* ---------------- STEP 1 ---------------- */}
+          {step === 1 && (
+            <div className="grid grid-cols-1 gap-5">
+              <div>
+                <Label>ሙሉ ስም</Label>
+                <Input {...register("name")} />
+                {errors.name && (
+                  <p className="text-sm text-red-500">{errors.name.message}</p>
+                )}
+              </div>
 
-            {/* Password */}
-            <div>
-              <Label htmlFor="password">{t("Password", "የይለፍ ቃል")}</Label>
-              <Input
-                type="password"
-                {...register("password")}
-                placeholder={t("Enter your password", "የይለፍ ቃልዎን ያስገቡ")}
-              />
-              {errors.password && (
-                <p className="text-sm text-red-500">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
+              <div>
+                <Label>ኢሜይል</Label>
+                <Input type="email" {...register("email")} />
+                {errors.email && (
+                  <p className="text-sm text-red-500">{errors.email.message}</p>
+                )}
+              </div>
 
-            {/* Phone */}
-            <div>
-              <Label htmlFor="phone">{t("Phone", "ስልክ")}</Label>
-              <Input
-                {...register("phone")}
-                placeholder={t("Enter your phone number", "ስልክ ቁጥርዎን ያስገቡ")}
-              />
-              {errors.phone && (
-                <p className="text-sm text-red-500">{errors.phone.message}</p>
-              )}
-            </div>
+              <div>
+                <Label>ስልክ</Label>
+                <Input {...register("phone")} />
+                {errors.phone && (
+                  <p className="text-sm text-red-500">{errors.phone.message}</p>
+                )}
+              </div>
 
-            {/* Address */}
-            <div>
-              <Label htmlFor="address">{t("Address", "አድራሻ")}</Label>
-              <Input
-                {...register("address")}
-                placeholder={t("Enter your address", "አድራሻዎን ያስገቡ")}
-              />
-              {errors.address && (
-                <p className="text-sm text-red-500">{errors.address.message}</p>
-              )}
-            </div>
+              <div>
+                <Label>አድራሻ</Label>
+                <Input {...register("address")} />
+                {errors.address && (
+                  <p className="text-sm text-red-500">
+                    {errors.address.message}
+                  </p>
+                )}
+              </div>
 
-            {/* Age */}
-            <div>
-              <Label htmlFor="age">{t("Age", "ዕድሜ")}</Label>
-              <Input
-                type="number"
-                {...register("age")}
-                placeholder={t("Enter your age", "እድሜዎን ያስገቡ")}
-              />
-              {errors.age && (
-                <p className="text-sm text-red-500">{errors.age.message}</p>
-              )}
-            </div>
+              <div>
+                <Label>ዕድሜ</Label>
+                <Input type="number" {...register("age")} />
+                {errors.age && (
+                  <p className="text-sm text-red-500">{errors.age.message}</p>
+                )}
+              </div>
 
-            {/* Gender */}
-            <div>
-              <Label>{t("Gender", "ጾታ")}</Label>
-              <Select
-                onValueChange={(val) =>
-                  setValue("gender", val as "male" | "female")
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t("Select gender", "ጾታ ይምረጡ")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="male">{t("Male", "ወንድ")}</SelectItem>
-                  <SelectItem value="female">{t("Female", "ሴት")}</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.gender && (
-                <p className="text-sm text-red-500">{errors.gender.message}</p>
-              )}
+              <div className="flex justify-end mt-6">
+                <Button
+                  onClick={handleNext}
+                  disabled={!isStep1Valid()}
+                  className="bg-amber-600 text-white"
+                >
+                  ቀጣይ
+                </Button>
+              </div>
             </div>
+          )}
 
-            {/* Type */}
-            <div>
-              <Label>{t("Program Type", "የፕሮግራም አይነት")}</Label>
-              <Select
-                onValueChange={(val) =>
-                  setValue(
-                    "type",
-                    val as "hifth" | "nazra" | "tajweed" | "kitab"
-                  )
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t("Select type", "አይነት ይምረጡ")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="hifth">{t("Hifth", "ሂፍዝ")}</SelectItem>
-                  <SelectItem value="nazra">{t("Nazra", "ናዝራ")}</SelectItem>
-                  <SelectItem value="tajweed">
-                    {t("Tajweed", "ተጅዊድ")}
-                  </SelectItem>
-                  <SelectItem value="kitab">{t("Kitab", "ኪታብ")}</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.type && (
-                <p className="text-sm text-red-500">{errors.type.message}</p>
-              )}
-            </div>
+          {/* ---------------- STEP 2 ---------------- */}
+          {step === 2 && (
+            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5">
+              <div>
+                <Label>ፕሮግራም</Label>
+                <select
+                  {...register("type")}
+                  className="w-full rounded-lg border px-3 py-2 dark:bg-gray-900"
+                >
+                  <option value="hifth">ሂፍዝ</option>
+                  <option value="nazra">ናዝራ</option>
+                  <option value="tajweed">ተጅዊድ</option>
+                  <option value="kitab">ኪታብ</option>
+                </select>
+              </div>
 
-            <Button
-              type="submit"
-              className="w-full md:col-span-2"
-              disabled={isSubmitting}
-            >
-              {isSubmitting
-                ? t("Registering...", "እየተመዘገበ ነው...")
-                : t("Register", "ይመዝገቡ")}
-            </Button>
-          </form>
+              <div>
+                <Label>ፆታ</Label>
+                <select
+                  {...register("gender")}
+                  className="w-full rounded-lg border px-3 py-2 dark:bg-gray-900"
+                >
+                  <option value="male">ወንድ</option>
+                  <option value="female">ሴት</option>
+                </select>
+              </div>
+
+              <div>
+                <Label>የይለፍ ቃል</Label>
+                <Input type="password" {...register("password")} />
+              </div>
+
+              <div>
+                <Label>የይለፍ ቃል እርስ በርስ</Label>
+                <Input type="password" {...register("confirmPassword")} />
+              </div>
+
+              <div className="flex justify-between mt-6">
+                <Button type="button" onClick={handleBack} variant="outline">
+                  ተመለስ
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isSubmitting || !isStep2Valid()}
+                  className="bg-amber-600 text-white"
+                >
+                  መመዝገብ
+                </Button>
+              </div>
+            </form>
+          )}
         </CardContent>
       </Card>
     </div>

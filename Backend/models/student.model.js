@@ -43,6 +43,19 @@ const studentSchema = new mongoose.Schema(
     filepath: {
       type: String,
     },
+    payment: {
+      status: {
+        type: String,
+        enum: ["pending", "verified", "rejected"],
+        default: "pending",
+      },
+      document: { type: String }, // URL to uploaded receipt (image/pdf)
+      amount: { type: Number },
+      accountNumber: { type: String },
+      category: { type: String },
+      uploadedAt: { type: Date },
+      adminNote: { type: String },
+    },
     progress: {
       type: [
         {

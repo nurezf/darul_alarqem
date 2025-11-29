@@ -6,6 +6,9 @@ import {
   deleteStudent,
   login,
   uploadScreenshot,
+  getStudentById,
+  updateStudentStatus,
+  studentStat,
 } from "../controller/student.controller.js";
 import authUser from "../middleware/login.middleware.js";
 import Student from "../models/student.model.js";
@@ -17,30 +20,33 @@ const router = express.Router();
 router.post("/login", login);
 router.get("/", getAllStudent); // Get all companies
 router.post("/", createStudent); // Create a new Student
-router.put("/:id", updateStudent); // Update Student by ID
-router.delete("/:id", deleteStudent); // Delete Student by ID
+router.get("/stats", studentStat); // Get student statistics
 router.post(
   "/uploadScreenshot",
   authUser,
   upload.single("screenshot"),
   uploadScreenshot
 ); // Upload screenshot for a Student
-
-router.get("/:id", authUser, async (req, res) => {
-  const { id } = req.params;
-
-  try {
-    const student = await Student.findById(id).select("-password");
-    if (!student) {
-      return res.status(404).json({ message: "student not found" });
-    }
-    res.status(200).json(student);
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Error fetching student", error: error.message });
+router.post(
+  "/uploadPayment",
+  authUser,
+  upload.single("paymentDocument"),
+  (req, res, next) => {
+    import("../controller/student.controller.js").then((mod) =>
+      mod.uploadPayment(req, res, next)
+    );
   }
+);
+router.get("/payment-info", authUser, (req, res, next) => {
+  import("../controller/student.controller.js").then((mod) =>
+    mod.getPaymentInfo(req, res, next)
+  );
 });
+router.put("/:id", updateStudent); // Update Student by ID
+router.put("/:id/status", updateStudentStatus); // Update Student status by ID
+router.delete("/:id", deleteStudent); // Delete Student by ID
+
+router.get("/:id", authUser, getStudentById);
 
 // Export the router
 export default router;

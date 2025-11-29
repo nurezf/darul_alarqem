@@ -60,6 +60,7 @@ export default function DashboardPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [courseCategory, setCourseCategory] = useState("");
+  const [isApproved, setIsApproved] = useState(false);
   const [userId, setUserId] = useState("");
 
   const form = useForm<EnrollFormData>({
@@ -85,6 +86,7 @@ export default function DashboardPage() {
           }
         );
         setCourseCategory(res.data.type);
+        setIsApproved(res.data.status === "approved");
       } catch (err) {
         console.error("Failed to fetch user", err);
       }
@@ -141,6 +143,28 @@ export default function DashboardPage() {
 
   return (
     <div className="container mx-auto p-4 space-y-8">
+      {!isApproved && (
+        <div className="rounded-md bg-yellow-50 border-l-4 border-amber-400 p-4">
+          <div className="flex items-start gap-3">
+            <div className="flex-1">
+              <h3 className="font-semibold">Account pending approval</h3>
+              <p className="text-sm text-muted-foreground">
+                Your account is not yet approved. Videos and course materials
+                are restricted until your registration/payment is verified.
+              </p>
+              <div className="mt-2">
+                <a
+                  href="/student/student-dashboard/payment"
+                  className="inline-block px-3 py-1 rounded bg-amber-600 text-white"
+                >
+                  Upload Payment / View Status
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
         <h1 className="text-3xl font-bold">My Courses ({courses.length})</h1>
@@ -155,43 +179,6 @@ export default function DashboardPage() {
           </Button>
         </div>
       </div>
-
-      {/* Enroll Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Enroll in a New Course</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onEnroll)} className="flex gap-4">
-              <FormField
-                control={form.control}
-                name="courseId"
-                render={({ field }) => (
-                  <FormItem className="flex-1">
-                    <FormLabel>Course</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a course" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="nazra-101">Nazra 101</SelectItem>
-                        <SelectItem value="tajweed-201">Tajweed 201</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="flex items-end">
-                <Button type="submit">Enroll</Button>
-              </div>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
 
       {/* Courses Grid */}
       <div className="">
@@ -245,13 +232,20 @@ export default function DashboardPage() {
                     <FileText className="h-4 w-4" />
                     Description
                   </TabsTrigger>
-                  <TabsTrigger
-                    value="videos"
-                    className="flex items-center gap-1"
-                  >
-                    <Video className="h-4 w-4" />
-                    Videos ({course.videoUrl.length})
-                  </TabsTrigger>
+                  {isApproved ? (
+                    <TabsTrigger
+                      value="videos"
+                      className="flex items-center gap-1"
+                    >
+                      <Video className="h-4 w-4" />
+                      Videos ({course.videoUrl.length})
+                    </TabsTrigger>
+                  ) : (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground px-2">
+                      <Video className="h-4 w-4 opacity-50" />
+                      <span>Videos (locked — approval required)</span>
+                    </div>
+                  )}
                 </TabsList>
 
                 <TabsContent value="description" className="flex-1 mt-3">
@@ -260,21 +254,23 @@ export default function DashboardPage() {
                   </div>
                 </TabsContent>
 
-                <TabsContent
-                  value="videos"
-                  className="grid gap-6 md:grid-cols-2 lg:grid-cols-3  mt-3 space-y-3"
-                >
-                  <TabsContent value="videos" className="...">
-                    <div className="col-span-full">
-                      <CourseVideos
-                        videos={course.videoUrl} // better if these are direct MP4/HLS URLs
-                        courseId={course._id}
-                        userId={userId}
-                        token={localStorage.getItem("token")}
-                      />
-                    </div>
+                {isApproved && (
+                  <TabsContent
+                    value="videos"
+                    className="grid gap-6 md:grid-cols-2 lg:grid-cols-3  mt-3 space-y-3"
+                  >
+                    <TabsContent value="videos" className="...">
+                      <div className="col-span-full">
+                        <CourseVideos
+                          videos={course.videoUrl} // better if these are direct MP4/HLS URLs
+                          courseId={course._id}
+                          userId={userId}
+                          token={localStorage.getItem("token")}
+                        />
+                      </div>
+                    </TabsContent>
                   </TabsContent>
-                </TabsContent>
+                )}
               </Tabs>
 
               <Button className="mt-4 w-full" asChild>

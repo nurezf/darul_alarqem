@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import NavBar from "@/components/custom/NavBar";
 
 import { Noto_Sans_Ethiopic } from "next/font/google";
+import { ThemeProvider } from "@/components/Theme-Provider";
 
 const notoEthiopic = Noto_Sans_Ethiopic({
   subsets: ["ethiopic"],
@@ -36,9 +37,15 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {/**  <NavBar />*/}
-        {children}
-        <Toaster richColors position="top-right" /> {/* ✅ Add this */}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster richColors position="top-right" /> {/* ✅ Add this */}
+        </ThemeProvider>
       </body>
     </html>
   );

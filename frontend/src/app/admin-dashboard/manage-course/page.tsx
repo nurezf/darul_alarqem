@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Edit, Eye, Trash2 } from "lucide-react";
+import { ColumnDef } from "@tanstack/react-table";
 
 // Zod schema for course validation
 const courseSchema = z.object({
@@ -51,12 +52,14 @@ const courseSchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters"),
   schedule: z.string().min(1, "Schedule is required"),
   instructor: z.string().min(3, "Instructor name is required"),
-  price: z.coerce.number().min(0, "Price must be a positive number"),
+  price: z.number().min(0, "Price must be a positive number"),
   duration: z.string().min(1, "Duration is required"),
   image: z.string().url({ message: "Please enter a valid URL." }),
-  category: z.enum(["hith", "nazra", "tajweed", "kitab"], {
-    required_error: "You need to select a course category.",
-  }),
+  category: z
+    .enum(["hith", "nazra", "tajweed", "kitab"])
+    .refine((val) => !!val, {
+      message: "You need to select a course category.",
+    }),
   // For simplicity, we'll take a comma-separated string for video URLs
   videoUrl: z.string().min(1, "At least one video URL is required"),
 });
@@ -83,7 +86,7 @@ export default function AdminDashboardPage() {
       price: 0,
       duration: "",
       image: "",
-      category: undefined,
+      category: "tajweed",
       videoUrl: "",
     },
   });
@@ -104,9 +107,7 @@ export default function AdminDashboardPage() {
       const data = await response.json();
       setCourses(data);
     } catch (error) {
-      toast.error("Error fetching courses", {
-        description: error.message,
-      });
+      toast.error("Error fetching courses");
     }
   };
 
@@ -151,9 +152,7 @@ export default function AdminDashboardPage() {
       toast.success("Course created successfully!");
       form.reset();
     } catch (error) {
-      toast.error("Failed to create course", {
-        description: error.message,
-      });
+      toast.error("Failed to create course");
     } finally {
       setIsSubmitting(false);
     }
@@ -178,24 +177,37 @@ export default function AdminDashboardPage() {
       setCourses((prev) => prev.filter((course) => course._id !== courseId));
       toast.success("Course deleted successfully!");
     } catch (error) {
-      toast.error("Failed to delete course", {
-        description: error.message,
-      });
+      toast.error("Failed to delete course");
     }
   };
 
-  const columns = [
-    { accessorKey: "title", header: "Title" },
-    { accessorKey: "instructor", header: "Instructor" },
-    { accessorKey: "duration", header: "Duration" },
-    { accessorKey: "price", header: "Price" },
-    { accessorKey: "category", header: "Category" },
+  const columns: ColumnDef<Course>[] = [
+    {
+      accessorKey: "title",
+      header: "Title",
+    },
+    {
+      accessorKey: "instructor",
+      header: "Instructor",
+    },
+    {
+      accessorKey: "duration",
+      header: "Duration",
+    },
+    {
+      accessorKey: "price",
+      header: "Price",
+    },
+    {
+      accessorKey: "category",
+      header: "Category",
+    },
     {
       id: "actions",
       header: "Actions",
       cell: ({ row }) => {
         const course = row.original as Course;
-        console.log(course);
+
         return (
           <div className="flex items-center space-x-2">
             <Button
@@ -204,20 +216,20 @@ export default function AdminDashboardPage() {
               onClick={() => router.push(`manage-course/${course._id}`)}
             >
               <Eye className="h-4 w-4" />
-              <span className="sr-only">Manage Course</span>
             </Button>
+
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" size="icon">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </AlertDialogTrigger>
+
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete
-                    the course.
+                    This will permanently delete this course.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -235,194 +247,253 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <div className="container mx-auto py-10 space-y-8">
-      <h1 className="text-3xl font-bold">Manage Course</h1>
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto space-y-10">
+        {/* Page Header */}
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white">
+            Manage Course
+          </h1>
+          <span className="text-sm text-gray-600 dark:text-gray-400">
+            Total: {courses.length}
+          </span>
+        </div>
 
-      {/* Create Course Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Create New Course</CardTitle>
-          <CardDescription>
-            Fill out the form below to add a new course.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <FormField
-                  control={form.control}
-                  name="title"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Course Title</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Hifth Al-Quran" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="category"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Category</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue="">
+        {/* Create Course Form */}
+        <Card className="shadow-2xl rounded-3xl border border-gray-200 dark:border-white/20 bg-white/70 dark:bg-white/10 backdrop-blur-xl">
+          <CardHeader className="text-center space-y-2">
+            <CardTitle className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+              Create New Course
+            </CardTitle>
+            <CardDescription className="text-gray-600 dark:text-gray-400">
+              Fill out the form below to add a new course.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6"
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {/* Title */}
+                  <FormField
+                    control={form.control}
+                    name="title"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Course Title</FormLabel>
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a category" />
-                          </SelectTrigger>
+                          <Input
+                            placeholder="e.g., Hifth Al-Quran"
+                            {...field}
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
                         </FormControl>
-                        <SelectContent>
-                          <SelectItem value="hith">Hith</SelectItem>
-                          <SelectItem value="nazra">Nazra</SelectItem>
-                          <SelectItem value="tajweed">Tajweed</SelectItem>
-                          <SelectItem value="kitab">Kitab</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="instructor"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Instructor</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Sheikh John Doe" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  {/* Category */}
+                  <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          value={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500">
+                              <SelectValue placeholder="Select a category" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="hith">Hith</SelectItem>
+                            <SelectItem value="nazra">Nazra</SelectItem>
+                            <SelectItem value="tajweed">Tajweed</SelectItem>
+                            <SelectItem value="kitab">Kitab</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="duration"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Duration</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., 12 Weeks" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  {/* Instructor */}
+                  <FormField
+                    control={form.control}
+                    name="instructor"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Instructor</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g., Sheikh John Doe"
+                            {...field}
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="price"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Price (in USD)</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="e.g., 100"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  {/* Duration */}
+                  <FormField
+                    control={form.control}
+                    name="duration"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Duration</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g., 12 Weeks"
+                            {...field}
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="schedule"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Schedule</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="e.g., Mon, Wed, Fri @ 5PM"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  {/* Price */}
+                  <FormField
+                    control={form.control}
+                    name="price"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Price (USD)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="e.g., 100"
+                            {...field}
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="image"
-                  render={({ field }) => (
-                    <FormItem className="md:col-span-2 lg:col-span-3">
-                      <FormLabel>Image URL</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="https://example.com/image.jpg"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  {/* Schedule */}
+                  <FormField
+                    control={form.control}
+                    name="schedule"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Schedule</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g., Mon, Wed, Fri @ 5PM"
+                            {...field}
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="videoUrl"
-                  render={({ field }) => (
-                    <FormItem className="md:col-span-2 lg:col-span-3">
-                      <FormLabel>Video URLs</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="https://.../video1.mp4, https://.../video2.mp4"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  {/* Image URL */}
+                  <FormField
+                    control={form.control}
+                    name="image"
+                    render={({ field }) => (
+                      <FormItem className="md:col-span-2 lg:col-span-3">
+                        <FormLabel>Image URL</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="https://example.com/image.jpg"
+                            {...field}
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem className="md:col-span-2 lg:col-span-3">
-                      <FormLabel>Description</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="Detailed course description..."
-                          className="resize-none"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Creating..." : "Create Course"}
-              </Button>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+                  {/* Video URLs */}
+                  <FormField
+                    control={form.control}
+                    name="videoUrl"
+                    render={({ field }) => (
+                      <FormItem className="md:col-span-2 lg:col-span-3">
+                        <FormLabel>Video URLs</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="https://.../video1.mp4, https://.../video2.mp4"
+                            {...field}
+                            className="bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-      {/* Courses Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Manage Courses</CardTitle>
-          <CardDescription>
-            Here is a list of all available courses.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <DataTable columns={columns} data={courses} filterColumn="title" />
-        </CardContent>
-      </Card>
+                  {/* Description */}
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem className="md:col-span-2 lg:col-span-3">
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="Detailed course description..."
+                            className="resize-none bg-white/60 dark:bg-gray-900 border focus:ring-2 focus:ring-amber-500"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-bold px-6"
+                >
+                  {isSubmitting ? "Creating..." : "Create Course"}
+                </Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+
+        {/* Courses Table */}
+        <Card className="shadow-2xl rounded-3xl border border-gray-200 dark:border-white/20 bg-white/70 dark:bg-white/10 backdrop-blur-xl">
+          <CardHeader>
+            <CardTitle className="text-xl font-bold text-amber-600 dark:text-amber-400">
+              Manage Courses
+            </CardTitle>
+            <CardDescription className="text-gray-600 dark:text-gray-400">
+              Here is a list of all available courses.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="overflow-x-auto">
+              <DataTable
+                columns={columns}
+                data={courses}
+                className="min-w-[800px]"
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Background glow */}
+      <div className="absolute inset-0 -z-10 blur-[120px] opacity-20 bg-gradient-to-r from-amber-500 to-yellow-400 pointer-events-none" />
     </div>
   );
 }

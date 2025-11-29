@@ -11,6 +11,7 @@ import StudentRoute from "./routes/student.route.js";
 import AdminRoute from "./routes/admin.route.js";
 import { connectDB } from "./db/db.config.js";
 import courseRoutes from "./routes/course.routes.js";
+import conferenceRoutes from "./routes/conference.routes.js";
 import path from "path";
 import progressRoutes from "./routes/progress.route.js";
 
@@ -37,6 +38,7 @@ app.get("/", (req, res) => {
 app.use("/api/student", StudentRoute);
 app.use("/api/admin", AdminRoute);
 app.use("/api/courses", courseRoutes);
+app.use("/api/conference", conferenceRoutes);
 app.use("/api/progress", progressRoutes);
 
 connectDB()

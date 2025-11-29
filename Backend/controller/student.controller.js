@@ -6,13 +6,18 @@ import cloudinary from "../config/cloudinary.config.js";
 
 // Helper function to upload to Cloudinary
 // Same file or utils/cloudinaryUpload.js
-export const uploadToCloudinary = (buffer) => {
+export const uploadToCloudinary = (file) => {
   return new Promise((resolve, reject) => {
+    const isPdf = file.mimetype === "application/pdf";
+    const resourceType = isPdf ? "raw" : "image";
+    const folder = isPdf
+      ? "darul_alarqem/payments"
+      : "darul_alarqem/screenshots";
     cloudinary.uploader
       .upload_stream(
         {
-          folder: "darul_alarqem/screenshots",
-          resource_type: "image",
+          folder,
+          resource_type: resourceType,
         },
         (error, result) => {
           if (error) {
@@ -22,7 +27,7 @@ export const uploadToCloudinary = (buffer) => {
           resolve(result);
         }
       )
-      .end(buffer);
+      .end(file.buffer);
   });
 };
 
@@ -43,7 +48,13 @@ const deleteFromCloudinary = async (url) => {
 
 export const getAllStudent = async (req, res) => {
   try {
-    const student = await Student.find();
+    // Support filtering by course type and status via query params
+    // Example: GET /api/student?type=hifth&status=approved
+    const filter = {};
+    const { type, status } = req.query;
+    if (type) filter.type = type;
+    if (status) filter.status = status;
+    const student = await Student.find(filter);
     res.status(200).json(student);
   } catch (error) {
     res
@@ -220,7 +231,7 @@ export const uploadScreenshot = async (req, res) => {
     }
     console.log("File received:", req.file);
     // Upload to Cloudinary
-    const result = await uploadToCloudinary(req.file.buffer);
+    const result = await uploadToCloudinary(req.file);
     // Update student's filepath
     const student = await Student.findByIdAndUpdate(
       id,
@@ -239,5 +250,120 @@ export const uploadScreenshot = async (req, res) => {
     res
       .status(500)
       .json({ message: "Error uploading screenshot", error: error.message });
+  }
+};
+
+// Upload payment receipt/document
+export const uploadPayment = async (req, res) => {
+  const { id } = req.user;
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+
+    const result = await uploadToCloudinary(req.file);
+
+    // Optional body fields: amount, accountNumber
+    const { amount, accountNumber } = req.body;
+
+    const student = await Student.findById(id);
+    if (!student) return res.status(404).json({ message: "student not found" });
+
+    student.payment = {
+      status: "pending",
+      document: result.secure_url,
+      amount: amount ? Number(amount) : undefined,
+      accountNumber: accountNumber || undefined,
+      category: student.type,
+      uploadedAt: new Date(),
+    };
+
+    await student.save();
+
+    return res
+      .status(200)
+      .json({ message: "Payment uploaded", payment: student.payment });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: err.message });
+  }
+};
+
+// Return payment info for authenticated student: registered category, price suggestion, and account numbers
+export const getPaymentInfo = async (req, res) => {
+  try {
+    const { id } = req.user;
+    const student = await Student.findById(id).lean();
+    if (!student) return res.status(404).json({ message: "student not found" });
+
+    // Try to find a course price for this category
+    const Course = (await import("../models/course.model.js")).default;
+    let course = await Course.findOne({ category: student.type })
+      .lean()
+      .catch(() => null);
+
+    // fallback mapping
+    const priceMap = {
+      hifth: 100,
+      hith: 100,
+      nazra: 80,
+      tajweed: 90,
+      kitab: 70,
+    };
+    const suggestedPrice = course?.price || priceMap[student.type] || null;
+
+    // Account numbers (static for now)
+    const accounts = [
+      { bank: "Bank A", accountNumber: "11111111", name: "Darul Alarqem" },
+      { bank: "Bank B", accountNumber: "22222222", name: "Darul Alarqem" },
+    ];
+
+    return res.json({
+      studentId: student._id,
+      name: student.name,
+      category: student.type,
+      suggestedPrice,
+      paymentStatus: student.payment || null,
+      accounts,
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: err.message });
+  }
+};
+
+export const updateStudentStatus = async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+  try {
+    const student = await Student.findByIdAndUpdate(
+      id,
+      { status: status },
+      { new: true }
+    );
+    if (!student) {
+      return res.status(404).json({ message: "student not found" });
+    }
+    res.status(200).json(student);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Error updating student status", error: error.message });
+  }
+};
+
+export const studentStat = async (req, res) => {
+  try {
+    const data = await Student.aggregate([
+      {
+        $group: {
+          _id: "$status",
+          total: { $sum: 1 },
+        },
+      },
+    ]);
+    res.status(200).json(data);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
