@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
+import API_BASE from "../../../lib/api";
 import { useRouter } from "next/navigation";
 
 /* --------------------------------------------
@@ -51,8 +52,7 @@ export default function AdminSendMailPage() {
         const params: any = { status: "approved" };
         if (selectedType !== "all") params.type = selectedType;
 
-        const res = await axios.get<Student[]>(
-          "http://localhost:4000/api/student",
+        const res = await axios.get<Student[]>(`${API_BASE}/api/student`, 
           { params }
         );
 
@@ -101,8 +101,7 @@ export default function AdminSendMailPage() {
 
       if (roomId) payload.roomId = roomId;
 
-      const res = await axios.post(
-        "http://localhost:4000/api/conference",
+        const res = await axios.post(`${API_BASE}/api/conference`, 
         payload,
         {
           headers: {

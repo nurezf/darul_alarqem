@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import API_BASE from "@/lib/api";
 import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -113,7 +114,7 @@ export default function ManageCoursePage() {
         }
 
         const response = await fetch(
-          `http://localhost:4000/api/courses/${courseId}`,
+          `${API_BASE}/api/courses/${courseId}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -164,7 +165,7 @@ export default function ManageCoursePage() {
       };
 
       const response = await axios.put(
-        `http://localhost:4000/api/courses/${courseId}`,
+        `${API_BASE}/api/courses/${courseId}`,
         courseData,
         {
           headers: {

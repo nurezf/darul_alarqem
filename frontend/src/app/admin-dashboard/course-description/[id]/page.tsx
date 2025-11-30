@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import API_BASE from "../../../lib/api";
 import { useParams, useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -26,7 +27,7 @@ export default function EditCoursePage() {
   const fetchCourse = async () => {
     try {
       const res = await fetch(
-        `http://localhost:4000/api/courses/description/${id}`
+        `${API_BASE}/api/courses/description/${id}`
       );
       if (!res.ok) throw new Error("Failed to fetch course");
       const data = await res.json();
@@ -54,7 +55,7 @@ export default function EditCoursePage() {
       const token =
         typeof window !== "undefined" ? localStorage.getItem("token") : null;
       const res = await fetch(
-        `http://localhost:4000/api/courses/description/${id}`,
+        `${API_BASE}/api/courses/description/${id}`,
         {
           method: "PUT",
           headers: {
@@ -94,7 +95,7 @@ export default function EditCoursePage() {
       const token =
         typeof window !== "undefined" ? localStorage.getItem("token") : null;
       const res = await fetch(
-        `http://localhost:4000/api/courses/description/${id}`,
+        `${API_BASE}/api/courses/description/${id}`,
         {
           method: "DELETE",
           headers: {

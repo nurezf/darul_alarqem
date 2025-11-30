@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
+import API_BASE from "../lib/api";
 
 export default function ConferenceLinks({ token }: { token?: string }) {
   const [confs, setConfs] = useState<any[]>([]);
@@ -9,7 +10,7 @@ export default function ConferenceLinks({ token }: { token?: string }) {
   useEffect(() => {
     const fetch = async () => {
       try {
-        const res = await axios.get("http://localhost:4000/api/conference/my", {
+        const res = await axios.get(`${API_BASE}/api/conference/my`, {
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         });
         setConfs(res.data || []);

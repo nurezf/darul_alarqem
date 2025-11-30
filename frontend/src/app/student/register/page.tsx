@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import API_BASE from "@/lib/api";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -93,7 +94,7 @@ export default function RegisterPage() {
         status: "pending",
       };
 
-      const res = await fetch("http://localhost:4000/api/student", {
+      const res = await fetch(`${API_BASE}/api/student`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

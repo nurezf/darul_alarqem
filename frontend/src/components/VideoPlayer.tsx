@@ -2,6 +2,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import API_BASE from "../lib/api";
 
 type Props = {
   src: string; // direct MP4/HLS URL
@@ -328,7 +329,7 @@ export default function VideoPlayer({
     overrideDuration?: number
   ) {
     if (!token) return;
-    const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+    // use centralized API_BASE from src/lib/api.ts
     try {
       const res = await axios.post(
         `${API_BASE}/api/progress/heartbeat`,

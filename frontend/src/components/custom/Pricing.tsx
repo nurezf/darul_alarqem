@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import API_BASE from "../../lib/api";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -32,7 +33,7 @@ const Pricing = () => {
       setIsLoading(true);
       try {
         const response = await fetch(
-          "http://localhost:4000/api/courses/description"
+          `${API_BASE}/api/courses/description`
         );
         if (!response.ok) {
           throw new Error("ትምህርቶችን ማግኘት አልተሳካም");

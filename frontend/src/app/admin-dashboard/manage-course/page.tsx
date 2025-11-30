@@ -45,6 +45,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Edit, Eye, Trash2 } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
+import API_BASE from "../../../lib/api";
 
 // Zod schema for course validation
 const courseSchema = z.object({
@@ -96,7 +97,7 @@ export default function AdminDashboardPage() {
     try {
       const token = localStorage.getItem("admin-token");
       // NOTE: Replace with your actual API endpoint for fetching courses
-      const response = await fetch("http://localhost:4000/api/courses", {
+      const response = await fetch(`${API_BASE}/api/courses`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -134,7 +135,7 @@ export default function AdminDashboardPage() {
       };
 
       // NOTE: Replace with your actual API endpoint for creating a course
-      const response = await fetch("http://localhost:4000/api/courses", {
+      const response = await fetch(`${API_BASE}/api/courses`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -163,7 +164,7 @@ export default function AdminDashboardPage() {
       const token = localStorage.getItem("admin-token");
       // NOTE: Replace with your actual API endpoint for deleting a course
       const response = await fetch(
-        `http://localhost:4000/api/courses/${courseId}`,
+        `${API_BASE}/api/courses/${courseId}`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },
