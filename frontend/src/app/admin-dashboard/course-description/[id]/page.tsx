@@ -26,9 +26,7 @@ export default function EditCoursePage() {
 
   const fetchCourse = async () => {
     try {
-      const res = await fetch(
-        `${API_BASE}/api/courses/description/${id}`
-      );
+      const res = await fetch(`${API_BASE}/api/courses/description/${id}`);
       if (!res.ok) throw new Error("Failed to fetch course");
       const data = await res.json();
       setCourse(data);
@@ -54,26 +52,23 @@ export default function EditCoursePage() {
     try {
       const token =
         typeof window !== "undefined" ? localStorage.getItem("token") : null;
-      const res = await fetch(
-        `${API_BASE}/api/courses/description/${id}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({
-            title,
-            description: descriptionText
-              .split("\n")
-              .map((s) => s.trim())
-              .filter(Boolean),
-            monthlyPrice: Number(monthlyPrice),
-            yearlyPrice: Number(yearlyPrice),
-            duration,
-          }),
-        }
-      );
+      const res = await fetch(`${API_BASE}/api/courses/description/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          title,
+          description: descriptionText
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          monthlyPrice: Number(monthlyPrice),
+          yearlyPrice: Number(yearlyPrice),
+          duration,
+        }),
+      });
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -94,15 +89,12 @@ export default function EditCoursePage() {
     try {
       const token =
         typeof window !== "undefined" ? localStorage.getItem("token") : null;
-      const res = await fetch(
-        `${API_BASE}/api/courses/description/${id}`,
-        {
-          method: "DELETE",
-          headers: {
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-        }
-      );
+      const res = await fetch(`${API_BASE}/api/courses/description/${id}`, {
+        method: "DELETE",
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
       if (!res.ok) throw new Error("Failed to delete");
       toast.success("Deleted");
       router.push("/admin-dashboard/course-description");

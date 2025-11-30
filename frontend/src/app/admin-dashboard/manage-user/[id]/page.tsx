@@ -111,14 +111,11 @@ const EditStudentPage: React.FC = () => {
 
       try {
         setLoading(true);
-        const response = await fetch(
-          `${API_BASE}/api/student/${studentId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await fetch(`${API_BASE}/api/student/${studentId}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         if (!response.ok) {
           throw new Error("Failed to fetch student data");
@@ -156,17 +153,14 @@ const EditStudentPage: React.FC = () => {
     setIsSubmitting(true);
     try {
       const token = localStorage.getItem("admin-token");
-      const response = await fetch(
-        `${API_BASE}/api/student/${studentId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(data),
-        }
-      );
+      const response = await fetch(`${API_BASE}/api/student/${studentId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(data),
+      });
 
       if (!response.ok) {
         throw new Error("Failed to update student");

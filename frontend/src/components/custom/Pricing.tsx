@@ -32,9 +32,7 @@ const Pricing = () => {
     const fetchCourses = async () => {
       setIsLoading(true);
       try {
-        const response = await fetch(
-          `${API_BASE}/api/courses/description`
-        );
+        const response = await fetch(`${API_BASE}/api/courses/description`);
         if (!response.ok) {
           throw new Error("ትምህርቶችን ማግኘት አልተሳካም");
         }
