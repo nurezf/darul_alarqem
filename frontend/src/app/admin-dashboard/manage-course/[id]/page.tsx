@@ -113,12 +113,9 @@ export default function ManageCoursePage() {
           return;
         }
 
-        const response = await fetch(
-          `${API_BASE}/api/courses/${courseId}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
+        const response = await fetch(`${API_BASE}/api/courses/${courseId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
         if (!response.ok) {
           throw new Error("Failed to fetch course data.");

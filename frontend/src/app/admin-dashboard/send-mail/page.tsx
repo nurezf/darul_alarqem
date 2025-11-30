@@ -52,9 +52,9 @@ export default function AdminSendMailPage() {
         const params: any = { status: "approved" };
         if (selectedType !== "all") params.type = selectedType;
 
-        const res = await axios.get<Student[]>(`${API_BASE}/api/student`, 
-          { params }
-        );
+        const res = await axios.get<Student[]>(`${API_BASE}/api/student`, {
+          params,
+        });
 
         setStudents(res.data || []);
       } catch (err) {
@@ -101,14 +101,11 @@ export default function AdminSendMailPage() {
 
       if (roomId) payload.roomId = roomId;
 
-        const res = await axios.post(`${API_BASE}/api/conference`, 
-        payload,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const res = await axios.post(`${API_BASE}/api/conference`, payload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const createdRoomId = res.data.roomId;
 

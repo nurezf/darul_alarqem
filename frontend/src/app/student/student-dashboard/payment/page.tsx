@@ -70,7 +70,7 @@ export default function PaymentPage() {
       if (accountNumber) fd.append("accountNumber", accountNumber);
 
       const res = await axios.post<{ payment: PaymentStatus }>(
-          `${API_BASE}/api/student/uploadPayment`,
+        `${API_BASE}/api/student/uploadPayment`,
         fd,
         {
           headers: {

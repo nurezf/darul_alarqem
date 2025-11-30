@@ -163,13 +163,10 @@ export default function AdminDashboardPage() {
     try {
       const token = localStorage.getItem("admin-token");
       // NOTE: Replace with your actual API endpoint for deleting a course
-      const response = await fetch(
-        `${API_BASE}/api/courses/${courseId}`,
-        {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      const response = await fetch(`${API_BASE}/api/courses/${courseId}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       if (!response.ok) {
         throw new Error("Failed to delete course");
