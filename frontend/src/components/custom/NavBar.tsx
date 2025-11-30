@@ -85,7 +85,13 @@ export default function NavBar() {
             >
               ይመዝገቡ
             </Link>
-
+            <Link
+              href="/login"
+              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold 
+                         transition-colors shadow-md"
+            >
+              ይግቡ
+            </Link>
             <ModeToggle />
           </nav>
 
