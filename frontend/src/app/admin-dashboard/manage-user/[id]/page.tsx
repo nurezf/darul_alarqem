@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import API_BASE from "@/lib/api";
 import { useRouter, useParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -111,7 +112,7 @@ const EditStudentPage: React.FC = () => {
       try {
         setLoading(true);
         const response = await fetch(
-          `http://localhost:4000/api/student/${studentId}`,
+          `${API_BASE}/api/student/${studentId}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -156,7 +157,7 @@ const EditStudentPage: React.FC = () => {
     try {
       const token = localStorage.getItem("admin-token");
       const response = await fetch(
-        `http://localhost:4000/api/student/${studentId}`,
+        `${API_BASE}/api/student/${studentId}`,
         {
           method: "PUT",
           headers: {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import API_BASE from "../../../lib/api";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -79,12 +80,9 @@ export default function DashboardPage() {
 
     const fetchUser = async () => {
       try {
-        const res = await axios.get(
-          `http://localhost:4000/api/student/${decoded.id}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
+        const res = await axios.get(`${API_BASE}/api/student/${decoded.id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         setCourseCategory(res.data.type);
         setIsApproved(res.data.status === "approved");
       } catch (err) {
@@ -101,7 +99,7 @@ export default function DashboardPage() {
     const fetchCourses = async () => {
       try {
         const res = await axios.get(
-          `http://localhost:4000/api/courses/category/${courseCategory}`
+          `${API_BASE}/api/courses/category/${courseCategory}`
         );
         setCourses(res.data);
       } catch (err: any) {

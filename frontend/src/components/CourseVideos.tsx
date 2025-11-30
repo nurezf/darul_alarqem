@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
+import API_BASE from "../lib/api";
 import VideoPlayer from "./VideoPlayer";
 import { useRouter } from "next/navigation";
 
@@ -31,8 +32,7 @@ export default function CourseVideos({
         setLoading(false);
         return;
       }
-      const API_BASE =
-        process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+      // use centralized API_BASE from src/lib/api.ts
       try {
         const res = await axios.get(
           `${API_BASE}/api/progress/course/${courseId}/user/${userId}`,
@@ -63,8 +63,7 @@ export default function CourseVideos({
 
   const handlePatchProgress = async (idx: number) => {
     try {
-      const API_BASE =
-        process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+      // use centralized API_BASE from src/lib/api.ts
 
       const res = await axios.patch(
         `${API_BASE}/api/progress/course/${courseId}/user/${userId}`,

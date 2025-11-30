@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
+import API_BASE from "@/lib/api";
 
 // --------------------
 // Type Definitions
@@ -43,7 +44,7 @@ export default function PaymentPage() {
       try {
         const token = localStorage.getItem("token");
         const res = await axios.get<StudentInfo>(
-          "http://localhost:4000/api/student/payment-info",
+          `${API_BASE}/api/student/payment-info`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -69,7 +70,7 @@ export default function PaymentPage() {
       if (accountNumber) fd.append("accountNumber", accountNumber);
 
       const res = await axios.post<{ payment: PaymentStatus }>(
-        "http://localhost:4000/api/student/uploadPayment",
+          `${API_BASE}/api/student/uploadPayment`,
         fd,
         {
           headers: {

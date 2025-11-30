@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import API_BASE from "../../lib/api";
 import {
   Card,
   CardHeader,
@@ -49,7 +50,7 @@ export default function AdminDashboardPage() {
     const fetchStats = async () => {
       try {
         const token = localStorage.getItem("admin-token");
-        const res = await fetch("http://localhost:4000/api/student/stats", {
+        const res = await fetch(`${API_BASE}/api/student/stats`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) throw new Error("Failed to fetch stats");

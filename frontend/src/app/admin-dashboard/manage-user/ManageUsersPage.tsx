@@ -13,6 +13,7 @@ import {
 } from "@tanstack/react-table";
 
 import { useRouter } from "next/navigation";
+import API_BASE from "../../../lib/api";
 
 import {
   Table,
@@ -106,7 +107,7 @@ const ManageUsersPage = () => {
 
       try {
         setLoading(true);
-        const res = await fetch("http://localhost:4000/api/student", {
+        const res = await fetch(`${API_BASE}/api/student`, {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -125,7 +126,7 @@ const ManageUsersPage = () => {
     try {
       const token = localStorage.getItem("admin-token");
 
-      await fetch(`http://localhost:4000/api/student/${id}/status`, {
+      await fetch(`${API_BASE}/api/student/${id}/status`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -151,7 +152,7 @@ const ManageUsersPage = () => {
     try {
       const token = localStorage.getItem("admin-token");
 
-      await fetch(`http://localhost:4000/api/student/${id}`, {
+      await fetch(`${API_BASE}/api/student/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });

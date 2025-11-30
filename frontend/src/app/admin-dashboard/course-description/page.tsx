@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import API_BASE from "../../../lib/api";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -33,7 +34,7 @@ export default function CourseDescriptionPage() {
 
   const fetchCourses = async () => {
     try {
-      const res = await fetch("http://localhost:4000/api/courses/description");
+      const res = await fetch(`${API_BASE}/api/courses/description`);
       if (!res.ok) throw new Error("Failed to fetch courses");
       const data = await res.json();
       setCourses(data);
@@ -64,7 +65,7 @@ export default function CourseDescriptionPage() {
         typeof window !== "undefined"
           ? localStorage.getItem("admin-token")
           : null;
-      const res = await fetch("http://localhost:4000/api/courses/description", {
+      const res = await fetch(`${API_BASE}/api/courses/description`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

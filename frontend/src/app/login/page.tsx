@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm } from "react-hook-form";
+import API_BASE from "@/lib/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -46,7 +47,7 @@ export default function LoginPage() {
 
   const onSubmit = async (data: FormData) => {
     try {
-      const response = await fetch("http://localhost:4000/api/student/login", {
+      const response = await fetch(`${API_BASE}/api/student/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
