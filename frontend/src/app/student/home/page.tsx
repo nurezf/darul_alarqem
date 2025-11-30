@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Hero from "@/components/custom/Hero";
 import WhySectionLayout from "@/components/custom/WhySection";
