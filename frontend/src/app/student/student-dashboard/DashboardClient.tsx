@@ -202,7 +202,9 @@ export default function DashboardClient() {
               <CardTitle className="line-clamp-1 text-lg">
                 {course.title}
               </CardTitle>
-              <p className="text-sm text-muted-foreground">{course.instructor}</p>
+              <p className="text-sm text-muted-foreground">
+                {course.instructor}
+              </p>
 
               {/* Meta */}
               <div className="flex flex-wrap gap-3 mt-3 text-sm">
@@ -225,12 +227,18 @@ export default function DashboardClient() {
               {/* Tabs: Description & Videos */}
               <Tabs defaultValue="description" className="flex-1 flex flex-col">
                 <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="description" className="flex items-center gap-1">
+                  <TabsTrigger
+                    value="description"
+                    className="flex items-center gap-1"
+                  >
                     <FileText className="h-4 w-4" />
                     Description
                   </TabsTrigger>
                   {isApproved ? (
-                    <TabsTrigger value="videos" className="flex items-center gap-1">
+                    <TabsTrigger
+                      value="videos"
+                      className="flex items-center gap-1"
+                    >
                       <Video className="h-4 w-4" />
                       Videos ({course.videoUrl.length})
                     </TabsTrigger>
@@ -249,7 +257,10 @@ export default function DashboardClient() {
                 </TabsContent>
 
                 {isApproved && (
-                  <TabsContent value="videos" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3  mt-3 space-y-3">
+                  <TabsContent
+                    value="videos"
+                    className="grid gap-6 md:grid-cols-2 lg:grid-cols-3  mt-3 space-y-3"
+                  >
                     <TabsContent value="videos" className="...">
                       <div className="col-span-full">
                         <CourseVideos
@@ -276,7 +287,9 @@ export default function DashboardClient() {
       {courses.length === 0 && (
         <Card>
           <CardContent className="text-center py-10">
-            <p className="text-muted-foreground">No courses found in this category.</p>
+            <p className="text-muted-foreground">
+              No courses found in this category.
+            </p>
           </CardContent>
         </Card>
       )}
