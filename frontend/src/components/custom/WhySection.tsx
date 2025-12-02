@@ -15,14 +15,46 @@ import { Card, CardContent } from "@/components/ui/card";
 export default function WhySectionLayout() {
   const features = [
     {
-      icon: <FaBookOpen className="text-yellow-500 text-5xl mb-4" />,
+      icon: (
+        <FaBookOpen className="text-yellow-500 dark:text-yellow-400 text-5xl mb-4 drop-shadow-md" />
+      ),
       title: "ሁሉን አቀፍ ሥርዓተ ትምህርት",
-      desc: "የቁርአን ንባብ፣ ታጅዊድ፣ ማስታወስ እና ትርጉም...",
+      desc: "የተዋቀረው ፕሮግራማችን የቁርአን ንባብ፣ ታጅዊድ፣ ማስታወስ እና ትርጉም ለሁሉም የትምህርት ደረጃዎች ያካትታል።",
     },
     {
-      icon: <FaUsers className="text-yellow-500 text-5xl mb-4" />,
+      icon: (
+        <FaUsers className="text-yellow-500 dark:text-yellow-400 text-5xl mb-4 drop-shadow-md" />
+      ),
       title: "ልምድ ያላቸው መምህራን",
-      desc: "በቁርአን ንባብ እጃዛ ያላቸው ተሞላላቸው መምህራን...",
+      desc: "በቁርአን ንባብ እጃዛ ያላቸው እና ሰፊ የማስተማር ልምድ ያላቸው መምህራን ያስተምራሉ።",
+    },
+    {
+      icon: (
+        <FaAward className="text-yellow-500 dark:text-yellow-400 text-5xl mb-4 drop-shadow-md" />
+      ),
+      title: "እውቅና ያለው ምስክር ወረቀት",
+      desc: "ፕሮግራሞቻችንን በተሳካ ሁኔታ ሲያጠናቅቁ በዓለም አቀፍ ደረጃ እውቅና ያለው ምስክር ወረቀት ያገኛሉ።",
+    },
+    {
+      icon: (
+        <FaGlobe className="text-yellow-500 dark:text-yellow-400 text-5xl mb-4 drop-shadow-md" />
+      ),
+      title: "በአካልና መስመር ላይ",
+      desc: "በአካል መማር ወይም በመስመር ላይ ከዓለም ማንኛውም ቦታ መማር ይችላሉ።",
+    },
+    {
+      icon: (
+        <FaClock className="text-yellow-500 dark:text-yellow-400 text-5xl mb-4 drop-shadow-md" />
+      ),
+      title: "ምቹ የጊዜ ሰሌዳ",
+      desc: "ለተማሪዎች ምቹ የሆነ ብዙ የጊዜ ሰሌዳዎች አሉን።",
+    },
+    {
+      icon: (
+        <FaHandshake className="text-yellow-500 dark:text-yellow-400 text-5xl mb-4 drop-shadow-md" />
+      ),
+      title: "ደጋፊ ማህበረሰብ",
+      desc: "መንፈሳዊና ትምህርታዊ እድገትዎን የሚደግፍ አስደሳች ማህበረሰብን ይቀላቀሉ።",
     },
     // ...
   ];
