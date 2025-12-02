@@ -71,7 +71,7 @@ export default function NavBar() {
             </Link>
 
             <Link
-              href="/student/home/contacts"
+              href="/student/home#contacts"
               className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200 
                          hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
@@ -139,7 +139,7 @@ export default function NavBar() {
             </Link>
 
             <Link
-              href="/student/home/contacts"
+              href="/student/home#contacts"
               className="flex items-center gap-2 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
               <FaPhoneAlt /> አግኙን
@@ -151,6 +151,13 @@ export default function NavBar() {
                          transition-colors shadow-md text-center"
             >
               ይመዝገቡ
+            </Link>
+            <Link
+              href="/login"
+              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold 
+                         transition-colors shadow-md"
+            >
+              ይግቡ
             </Link>
 
             <div className="mt-4">

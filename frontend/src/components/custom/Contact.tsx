@@ -66,7 +66,7 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="max-w-3xl mx-auto mt-10">
+    <section id="contacts" className="max-w-3xl mx-auto mt-10">
       <div
         className="bg-white/70 dark:bg-white/10 backdrop-blur-xl 
                       rounded-3xl shadow-2xl border border-gray-200 dark:border-white/20 
