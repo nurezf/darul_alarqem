@@ -1,6 +1,8 @@
 import Course from "../models/course.model.js";
 import CourseDescription from "../models/coursedescription.model.js";
 import mongoose from "mongoose";
+import { courseLessons, normalizeCategory, reconcileLessons } from "../utils/lessons.js";
+import Student from "../models/student.model.js";
 
 // @desc    Create a new course
 // @route   POST /api/courses
@@ -29,7 +31,7 @@ export const createCourse = async (req, res) => {
       !duration ||
       !image ||
       !category ||
-      !videoUrl
+      !Array.isArray(videoUrl) || !videoUrl.length || !videoUrl.every((url) => typeof url === "string" && url.length)
     ) {
       return res.status(400).json({ message: "All fields are required" });
     }
@@ -42,8 +44,9 @@ export const createCourse = async (req, res) => {
       price,
       duration,
       image,
-      category,
+      category: normalizeCategory(category),
       videoUrl,
+      lessons: reconcileLessons(null, [], videoUrl),
     });
 
     await newCourse.save();
@@ -63,6 +66,18 @@ export const getAllCourses = async (req, res) => {
     res.status(200).json(courses);
   } catch (error) {
     console.error("Error fetching courses:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const getCourseCatalog = async (_req, res) => {
+  try {
+    const courses = await Course.find({})
+      .select("title description schedule instructor price duration image category")
+      .lean();
+    res.status(200).json(courses);
+  } catch (error) {
+    console.error("Error fetching course catalog:", error);
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
@@ -107,16 +122,30 @@ export const updateCourse = async (req, res) => {
       return res.status(404).json({ message: "Course not found" });
     }
 
-    const updatedCourse = await Course.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        new: true, // Return the modified document
-        runValidators: true, // Run schema validators on update
+    const previous = courseLessons(course);
+    if (req.body.videoUrl !== undefined && (!Array.isArray(req.body.videoUrl) ||
+        !req.body.videoUrl.length || !req.body.videoUrl.every((url) => typeof url === "string" && url.length))) {
+      return res.status(400).json({ message: "Provide at least one video URL" });
+    }
+    // Preserve legacy index-based progress before changing lesson order.
+    if (req.body.videoUrl !== undefined) {
+      for (const [index, lesson] of previous.entries()) {
+        await Student.updateMany({ "progress.courseId": course._id }, {
+          $set: { "progress.$[p].lessonId": lesson._id },
+        }, { arrayFilters: [{ "p.courseId": course._id, "p.videoIndex": index, "p.lessonId": null }] });
       }
-    );
-
-    res.status(200).json(updatedCourse);
+    }
+    const fields = ["title", "description", "schedule", "instructor", "price", "duration", "image", "category", "videoUrl"];
+    for (const field of fields) {
+      if (req.body[field] !== undefined) course[field] = field === "category" ? normalizeCategory(req.body[field]) : req.body[field];
+    }
+    if (req.body.videoUrl !== undefined) {
+      course.lessons = reconcileLessons(course._id, previous, course.videoUrl);
+    } else if (!course.lessons?.length) {
+      course.lessons = previous;
+    }
+    await course.save();
+    res.status(200).json(course);
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
@@ -204,7 +233,8 @@ export const getCourseDescription = async (req, res) => {
 export const getCoursesByCategory = async (req, res) => {
   try {
     const { category } = req.params;
-    const course = await Course.find({ category: category });
+    const normalized = normalizeCategory(category);
+    const course = await Course.find({ category: normalized === "hifth" ? { $in: ["hifth", "hith"] } : normalized });
     res.status(200).json(course);
   } catch (error) {
     console.error("Error fetching courses by category:", error);

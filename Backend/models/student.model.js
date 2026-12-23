@@ -43,6 +43,10 @@ const studentSchema = new mongoose.Schema(
     filepath: {
       type: String,
     },
+    enrollments: {
+      type: [{ courseId: { type: mongoose.Schema.Types.ObjectId, required: true }, enrolledAt: { type: Date, default: Date.now } }],
+      default: [],
+    },
     payment: {
       status: {
         type: String,
@@ -61,6 +65,7 @@ const studentSchema = new mongoose.Schema(
         {
           courseId: { type: mongoose.Schema.Types.ObjectId, ref: "Course" },
           videoIndex: { type: Number },
+          lessonId: { type: mongoose.Schema.Types.ObjectId },
           watchedSeconds: { type: Number, default: 0 },
           durationSeconds: { type: Number, default: 0 },
           completed: { type: Boolean, default: false },

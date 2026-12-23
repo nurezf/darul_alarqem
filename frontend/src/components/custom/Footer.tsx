@@ -46,7 +46,7 @@ export default function Footer() {
                 {" "}
                 ስለ እኛ{" "}
               </Link>{" "}
-              <Link href="/student/home/contacts" className="hover:underline">
+              <Link href="/student/home#contact" className="hover:underline">
                 {" "}
                 አግኙን{" "}
               </Link>{" "}

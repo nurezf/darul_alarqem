@@ -16,9 +16,10 @@ export default function RoomPage({
   const { roomId } = React.use(params);
 
   // Meeting initializer
-  const myMeeting = async (element: HTMLDivElement | null) => {
+  const myMeeting = (element: HTMLDivElement | null) => {
     if (!element) return;
 
+    void (async () => {
     const appID = parseInt(process.env.NEXT_PUBLIC_ZEGO_APP_ID!);
     const serverSecret = process.env.NEXT_PUBLIC_ZEGO_SERVER_SECRETE!;
 
@@ -45,6 +46,7 @@ export default function RoomPage({
         mode: ZegoUIKitPrebuilt.VideoConference,
       },
     });
+    })();
   };
 
   return (

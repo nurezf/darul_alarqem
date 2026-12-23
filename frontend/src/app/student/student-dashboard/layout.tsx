@@ -1,140 +1,43 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, Home, BookOpen, User, Receipt } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { jwtDecode } from "jwt-decode";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, Home, BookOpen, User, Receipt, LogOut } from "lucide-react";
 
-interface DecodedToken {
-  email: string;
-  _id: string;
-  role?: string;
-}
+const dashboard = "/student/student-dashboard";
+const items = [
+  { title: "Overview", href: dashboard, icon: Home },
+  { title: "My courses", href: dashboard + "#courses", icon: BookOpen },
+  { title: "Profile", href: dashboard + "#profile", icon: User },
+  { title: "Payment", href: dashboard + "/payment", icon: Receipt },
+];
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [decode, setDecode] = useState<DecodedToken | null>(null);
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
-    try {
-      const decoded = jwtDecode<DecodedToken>(token);
-      setDecode(decoded);
-    } catch (error) {
-      console.error("Invalid token:", error);
-    }
-  }, []);
-
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
   const pathname = usePathname();
-
-  const navItems = [
-    { title: "Dashboard", href: "/student/student-dashboard", icon: Home },
-    {
-      title: "My Courses",
-      href: "/student/student-dashboard/courses",
-      icon: BookOpen,
-    },
-    {
-      title: "Profile",
-      href: "/student/student-dashboard/profile",
-      icon: User,
-    },
-    {
-      title: "Payment",
-      href: "/student/student-dashboard/payment",
-      icon: Receipt,
-    },
-  ];
-
-  return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-8 items-center">
-          <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" className="mr-4 px-2 lg:hidden">
-                <Menu className="h-6 w-6" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-64 pr-0">
-              <div className="space-y-4 p-4">
-                <h4 className="font-medium">Student Dashboard</h4>
-                <nav className="flex flex-col space-y-2">
-                  {navItems.map((item) => {
-                    const Icon = item.icon;
-                    const active = pathname === item.href;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                          active
-                            ? "bg-amber-50 text-amber-700"
-                            : "hover:bg-gray-100 dark:hover:bg-gray-800"
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                        {item.title}
-                      </Link>
-                    );
-                  })}
-                </nav>
-              </div>
-            </SheetContent>
-          </Sheet>
-          <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
-            <h1 className="text-lg font-semibold">
-              Welcome, {decode?.email || "Student"}
-            </h1>
-          </div>
-        </div>
-      </header>
-      <div className="flex flex-1">
-        <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0">
-          <div className="sticky top-0 h-screen pt-6 pb-8 overflow-y-auto bg-white/70 dark:bg-gray-900/70 backdrop-blur border-r border-gray-200 dark:border-gray-800">
-            <div className="px-4">
-              <h4 className="text-sm font-semibold mb-4">Navigation</h4>
-              <nav className="flex flex-col space-y-1">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const active = pathname === item.href;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                        active
-                          ? "bg-amber-50 text-amber-700"
-                          : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span>{item.title}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
-          </div>
-        </aside>
-        <main className="flex-1 p-4 lg:p-8">{children}</main>
-      </div>
+  const router = useRouter();
+  const nav = <nav className="space-y-1" aria-label="Student dashboard">
+    {items.map(({ title, href, icon: Icon }) => <Link key={href} href={href} onClick={() => setOpen(false)}
+      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted ${pathname === href ? "bg-muted font-semibold" : ""}`}>
+      <Icon size={18} /> {title}
+    </Link>)}
+    <Link href="/student/home" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm underline">Academy home</Link>
+    <button className="flex items-center gap-3 px-3 py-2 text-sm" onClick={() => {
+      localStorage.removeItem("token"); router.push("/login");
+    }}><LogOut size={18} /> Sign out</button>
+  </nav>;
+  return <div className="min-h-screen bg-background">
+    <header className="flex items-center gap-3 border-b px-4 py-3 lg:hidden">
+      <button aria-label="Toggle dashboard navigation" aria-expanded={open} onClick={() => setOpen(!open)}><Menu /></button>
+      <span className="font-semibold">Student dashboard</span>
+    </header>
+    {open && <div className="border-b p-4 lg:hidden">{nav}</div>}
+    <div className="flex">
+      <aside className="hidden min-h-screen w-60 shrink-0 border-r p-5 lg:block">
+        <p className="mb-5 text-lg font-bold">Darul Alarqem</p>{nav}
+      </aside>
+      <main className="min-w-0 flex-1 p-4 md:p-8">{children}</main>
     </div>
-  );
+  </div>;
 }

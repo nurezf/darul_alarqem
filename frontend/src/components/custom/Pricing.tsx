@@ -129,7 +129,7 @@ const Pricing = () => {
                   asChild
                   className="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold"
                 >
-                  <Link href="/register">አሁን ይመዝገቡ</Link>
+                  <Link href="/student/register">አሁን ይመዝገቡ</Link>
                 </Button>
               </CardFooter>
             </Card>

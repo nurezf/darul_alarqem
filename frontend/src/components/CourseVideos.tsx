@@ -1,164 +1,34 @@
 "use client";
-import React, { useEffect, useState, useCallback } from "react";
-import axios from "axios";
-import API_BASE from "../lib/api";
+
+import { useState } from "react";
+import type { LearningCourse } from "@/lib/learning";
 import VideoPlayer from "./VideoPlayer";
-import { useRouter } from "next/navigation";
 
-type Props = {
-  videos: string[];
-  courseId: string;
-  userId: string;
-  token: string | null;
-};
-
-export default function CourseVideos({
-  videos,
-  courseId,
-  userId,
-  token,
-}: Props) {
-  const [progressMap, setProgressMap] = useState<
-    Record<number, { completed: boolean; watchedSeconds?: number }>
-  >({});
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-
-  const router = useRouter();
-
-  useEffect(() => {
-    (async () => {
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-      // use centralized API_BASE from src/lib/api.ts
-      try {
-        const res = await axios.get(
-          `${API_BASE}/api/progress/course/${courseId}/user/${userId}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-
-        const map: any = {};
-        (res.data || []).forEach(
-          (p: any) =>
-            (map[p.videoIndex] = {
-              completed: p.completed,
-              watchedSeconds: p.watchedSeconds,
-            })
-        );
-        setProgressMap(map);
-
-        // Always unlock the first video by default
-        let idx = 0;
-        while (idx < videos.length && map[idx]?.completed) idx++;
-        setActiveIndex(idx);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [courseId, userId, token, videos.length]);
-
-  const handlePatchProgress = async (idx: number) => {
-    try {
-      // use centralized API_BASE from src/lib/api.ts
-
-      const res = await axios.patch(
-        `${API_BASE}/api/progress/course/${courseId}/user/${userId}`,
-        {
-          videoIndex: idx - 1,
-          completed: true,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (res.status === 200) {
-        router.refresh();
-      }
-    } catch (err) {
-      console.error("Failed to update progress:", err);
-    }
-  };
-
-  const handleComplete = useCallback(
-    (idx: number) => {
-      setProgressMap((prev) => ({ ...prev, [idx]: { completed: true } }));
-      const next = idx + 1;
-      handlePatchProgress(idx);
-
-      if (next < videos.length) setActiveIndex(next);
-    },
-    [videos.length]
-  );
-
-  if (loading)
-    return (
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        Loading progress...
-      </p>
-    );
-
-  return (
-    <div className="space-y-6">
-      {videos.map((v, idx) => {
-        const isUnlocked =
-          idx === activeIndex || progressMap[idx]?.completed || idx === 0;
-
-        return (
-          <div
-            key={idx}
-            className="rounded-2xl border border-gray-200 dark:border-white/20 bg-white/70 dark:bg-white/10 backdrop-blur-xl shadow-md p-4 transition hover:shadow-lg"
-          >
-            {/* Header */}
-            <div className="flex justify-between items-center">
-              <div className="font-semibold text-gray-900 dark:text-white">
-                Video {idx + 1}
-              </div>
-              <div>
-                {progressMap[idx]?.completed ? (
-                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-green-100 text-green-700">
-                    Completed
-                  </span>
-                ) : isUnlocked ? (
-                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-700">
-                    Unlocked
-                  </span>
-                ) : (
-                  <span className="px-3 py-1 text-xs font-bold rounded-full bg-gray-200 text-gray-600">
-                    Locked
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Video / Locked message */}
-            <div className="mt-4">
-              {isUnlocked ? (
-                <VideoPlayer
-                  src={v}
-                  courseId={courseId}
-                  videoIndex={idx}
-                  userId={userId}
-                  token={token}
-                  onComplete={handleComplete}
-                  autoplay={idx === activeIndex}
-                  initialWatchedSeconds={progressMap[idx]?.watchedSeconds ?? 0}
-                />
-              ) : (
-                <div className="p-6 bg-gray-50 dark:bg-gray-800 rounded-xl text-center text-sm text-gray-500 dark:text-gray-400">
-                  Complete previous videos to unlock this one.
-                </div>
-              )}
-            </div>
-          </div>
-        );
+export default function CourseVideos({ course, onProgress }: {
+  course: LearningCourse;
+  onProgress: (lessonId: string, completed: boolean, seconds: number, duration: number) => void;
+}) {
+  const firstIncomplete = course.lessons.findIndex((lesson) => !lesson.progress?.completed);
+  const [selected, setSelected] = useState(Math.max(0, firstIncomplete));
+  const lesson = course.lessons[selected];
+  return <div className="space-y-4">
+    <div className="flex flex-wrap gap-2" aria-label="Lessons">
+      {course.lessons.map((item, index) => {
+        const unlocked = index === 0 || course.lessons.slice(0, index).every((l) => l.progress?.completed);
+        return <button key={item._id} disabled={!unlocked} onClick={() => setSelected(index)}
+          className={`rounded-md border px-3 py-2 text-sm disabled:opacity-40 ${selected === index ? "bg-amber-500 text-black" : ""}`}>
+          {item.title} {item.progress?.completed ? "✓" : ""}
+        </button>;
       })}
     </div>
-  );
+    {lesson?.url && <>
+      <VideoPlayer key={lesson._id} lesson={lesson} courseId={course._id}
+        onProgress={(id, completed, seconds, duration) => {
+          onProgress(id, completed, seconds, duration);
+        }} />
+      {lesson.progress?.completed && selected + 1 < course.lessons.length &&
+        <button className="rounded-md bg-amber-500 px-4 py-2 text-black" onClick={() => setSelected(selected + 1)}>Next lesson</button>}
+    </>}
+    {!lesson && <p>No lessons have been added yet.</p>}
+  </div>;
 }

@@ -78,7 +78,7 @@ export default function LoginPage() {
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
             Or{" "}
             <a
-              href="/register"
+              href="/student/register"
               className="font-medium text-blue-600 hover:text-blue-800"
             >
               create a new account
