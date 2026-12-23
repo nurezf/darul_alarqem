@@ -294,7 +294,7 @@ export default function ManageCoursePage() {
                       name="price"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Price</FormLabel>
+                          <FormLabel>Course fee (ETB)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"

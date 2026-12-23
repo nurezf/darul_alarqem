@@ -1,5 +1,7 @@
 {
-  "/favicon.ico/route": "app/favicon.ico/route.js",
   "/admin-dashboard/manage-user/page": "app/admin-dashboard/manage-user/page.js",
-  "/student/student-dashboard/page": "app/student/student-dashboard/page.js"
+  "/student/home/page": "app/student/home/page.js",
+  "/student/register/page": "app/student/register/page.js",
+  "/student/student-dashboard/page": "app/student/student-dashboard/page.js",
+  "/student/student-dashboard/payment/page": "app/student/student-dashboard/payment/page.js"
 }

@@ -43,7 +43,7 @@ export default function Courses() {
           <CardContent className="space-y-4">
             <p className="line-clamp-3 text-sm text-muted-foreground">{course.description}</p>
             <p className="text-sm">{course.duration} · {course.schedule}</p>
-            <p className="font-semibold">{course.price}</p>
+            <p className="font-semibold">ETB {course.price}</p>
             <Button asChild className="w-full bg-yellow-500 font-bold text-white hover:bg-yellow-600">
               <Link href="/student/register">አሁን ይመዝገቡ</Link>
             </Button>

@@ -13,11 +13,13 @@ import {
 import authUser from "../middleware/login.middleware.js";
 import Student from "../models/student.model.js";
 import upload from "../middleware/multer.middleware.js";
+import { verifyPayment } from "../controller/payment.controller.js";
 
 const router = express.Router();
 
 // Define routes for Student operations
 router.post("/login", login);
+router.post("/verifyPayment", authUser, verifyPayment);
 router.get("/", getAllStudent); // Get all companies
 router.post("/", createStudent); // Create a new Student
 router.get("/stats", studentStat); // Get student statistics

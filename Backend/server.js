@@ -18,6 +18,7 @@ import authUser from "./middleware/login.middleware.js";
 import { learningRouter } from "./routes/learning.router.js";
 import { createLearningService } from "./services/learning.service.js";
 import { learningStore } from "./services/learning.store.js";
+import { verifyEtWebhook } from "./controller/payment.controller.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -28,6 +29,8 @@ app.use(
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
   }),
 );
+// Verify.et signatures are calculated from the exact raw request bytes.
+app.post("/api/webhooks/verify-et", express.raw({ type: "application/json", limit: "1mb" }), verifyEtWebhook);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

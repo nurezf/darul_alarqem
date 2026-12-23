@@ -99,7 +99,7 @@ const Pricing = () => {
 
               <CardContent className="flex-grow">
                 <p className="text-4xl font-extrabold mb-4 text-gray-900 dark:text-white">
-                  ${course.monthlyPrice ?? course.yearlyPrice ?? "-"}
+                  ETB {course.monthlyPrice ?? course.yearlyPrice ?? "-"}
                   <span className="text-lg text-gray-500 dark:text-gray-400">
                     /ወር
                   </span>
@@ -118,7 +118,7 @@ const Pricing = () => {
 
                   {course.yearlyPrice != null && (
                     <p className="mt-2 font-semibold text-yellow-600 dark:text-yellow-400">
-                      አመታዊ፦ ${course.yearlyPrice}
+                      አመታዊ፦ ETB {course.yearlyPrice}
                     </p>
                   )}
                 </div>

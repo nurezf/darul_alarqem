@@ -16,14 +16,26 @@ interface Account {
 interface PaymentStatus {
   status: string;
   document?: string;
-  amount?: string;
+  amount?: number;
+  currency?: string;
+  transactionId?: string;
+  verificationRequestId?: string;
+  adminNote?: string;
   uploadedAt?: string;
+}
+
+interface CourseOption {
+  _id: string;
+  title: string;
+  price: number;
+  category: string;
 }
 
 interface StudentInfo {
   name: string;
   category: string;
   suggestedPrice?: number;
+  courses: CourseOption[];
   accounts: Account[];
   paymentStatus?: PaymentStatus;
 }
@@ -33,9 +45,11 @@ interface StudentInfo {
 // --------------------
 export default function PaymentPage() {
   const [info, setInfo] = useState<StudentInfo | null>(null);
-  const [file, setFile] = useState<File | null>(null);
-  const [amount, setAmount] = useState("");
+  const [courseId, setCourseId] = useState("");
+  const [bank, setBank] = useState("cbe");
+  const [reference, setReference] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [loading, setLoading] = useState(false);
 
   // Fetch student payment info
@@ -50,6 +64,7 @@ export default function PaymentPage() {
           }
         );
         setInfo(res.data);
+        setCourseId((current) => current || res.data.courses[0]?._id || "");
       } catch (err) {
         console.error(err);
       }
@@ -57,33 +72,58 @@ export default function PaymentPage() {
     fetchInfo();
   }, []);
 
+  useEffect(() => {
+    const requestId = info?.paymentStatus?.verificationRequestId;
+    if (info?.paymentStatus?.status !== "pending" || !requestId) return;
+    const interval = window.setInterval(async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await axios.get<StudentInfo>(
+          `${API_BASE}/api/student/payment-info`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setInfo(res.data);
+      } catch (error) {
+        console.error("Could not refresh payment status", error);
+      }
+    }, 4000);
+    return () => window.clearInterval(interval);
+  }, [info?.paymentStatus?.status, info?.paymentStatus?.verificationRequestId]);
+
   // Submit payment receipt
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file) return alert("Please select a file");
+    if (!courseId || !reference.trim()) return alert("Choose a course and enter the transaction reference");
     setLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const fd = new FormData();
-      fd.append("paymentDocument", file);
-      if (amount) fd.append("amount", amount);
-      if (accountNumber) fd.append("accountNumber", accountNumber);
-
-      const res = await axios.post<{ payment: PaymentStatus }>(
-        `${API_BASE}/api/student/uploadPayment`,
-        fd,
+      const res = await axios.post<{
+        status: string;
+        transactionId?: string;
+        requestId?: string;
+        amount?: number;
+        currency?: string;
+        message?: string;
+      }>(
+        `${API_BASE}/api/student/verifyPayment`,
+        { courseId, bank, reference: reference.trim(), accountNumber, phoneNumber },
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
+          headers: { Authorization: `Bearer ${token}` },
         }
       );
-
-      alert("Uploaded successfully");
-      setInfo((prev) =>
-        prev ? { ...prev, paymentStatus: res.data.payment } : prev
-      );
+      const paymentStatus: PaymentStatus = {
+        status: res.data.status,
+        transactionId: res.data.transactionId,
+        verificationRequestId: res.data.requestId,
+        amount: res.data.amount,
+        currency: res.data.currency || "ETB",
+        uploadedAt: new Date().toISOString(),
+        adminNote: res.data.message,
+      };
+      setInfo((prev) => prev ? { ...prev, paymentStatus } : prev);
+      if (res.data.status === "verified") alert("Payment verified. Your student account is approved.");
+      else if (res.data.status === "pending") alert("Verification is pending. This page will refresh when Verify.et finishes.");
+      else alert(res.data.message || "Payment was not approved. Check the amount and transaction details.");
     } catch (err: any) {
       console.error(err);
       alert(err?.response?.data?.message || "Upload failed");
@@ -113,8 +153,7 @@ export default function PaymentPage() {
                 Category: {info.category}
               </div>
               <div className="text-gray-700 dark:text-gray-300">
-                Suggested Price:{" "}
-                {info.suggestedPrice ? `USD ${info.suggestedPrice}` : "N/A"}
+                Course fee: ETB {info.courses.find((course) => course._id === courseId)?.price ?? info.suggestedPrice ?? "N/A"}
               </div>
             </div>
 
@@ -123,7 +162,9 @@ export default function PaymentPage() {
               <h3 className="font-bold text-amber-600 dark:text-amber-400 mb-3">
                 Accounts to deposit
               </h3>
-              <ul className="space-y-2">
+              {info.accounts.length === 0 ? (
+                <p className="text-sm text-muted-foreground">The academy has not configured receiving account details here. Contact the academy for the correct account before paying.</p>
+              ) : <ul className="space-y-2">
                 {info.accounts.map((a) => (
                   <li
                     key={a.accountNumber}
@@ -137,50 +178,65 @@ export default function PaymentPage() {
                     </div>
                   </li>
                 ))}
-              </ul>
+              </ul>}
             </div>
 
             {/* Upload Receipt */}
             <div className="p-6 rounded-3xl shadow-xl border border-gray-200 dark:border-white/20 bg-white/70 dark:bg-white/10 backdrop-blur-xl">
-              <h3 className="font-bold text-amber-600 dark:text-amber-400 mb-3">
-                Upload Payment Receipt
-              </h3>
+              <h3 className="font-bold text-amber-600 dark:text-amber-400 mb-3">Verify a payment</h3>
               <form onSubmit={submit} className="space-y-4">
                 <div>
-                  <input
-                    type="file"
-                    accept="image/*,application/pdf"
-                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                    className="block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white hover:file:bg-amber-700"
-                  />
+                  <label className="mb-1 block text-sm font-medium">Course</label>
+                  <select value={courseId} onChange={(e) => setCourseId(e.target.value)} required
+                    className="w-full rounded-lg border bg-background px-3 py-2">
+                    {info.courses.map((course) => <option key={course._id} value={course._id}>
+                      {course.title} · ETB {course.price}
+                    </option>)}
+                  </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Amount (optional)
-                  </label>
-                  <input
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    className="w-full rounded-lg border px-3 py-2 bg-white/60 dark:bg-gray-900 focus:ring-2 focus:ring-amber-500"
-                  />
+                  <label className="mb-1 block text-sm font-medium">Bank or wallet</label>
+                  <select value={bank} onChange={(e) => setBank(e.target.value)}
+                    className="w-full rounded-lg border bg-background px-3 py-2">
+                    <option value="cbe">Commercial Bank of Ethiopia</option>
+                    <option value="telebirr">Telebirr</option>
+                    <option value="mpesa">M-Pesa</option>
+                    <option value="boa">Bank of Abyssinia</option>
+                    <option value="dashen">Dashen Bank</option>
+                    <option value="awash">Awash Bank</option>
+                    <option value="cbebirr">CBE Birr</option>
+                    <option value="siinqee">Siinqee</option>
+                    <option value="kaafiebirr">Kaafi Ebirr</option>
+                    <option value="coopayebirr">Coopay Ebirr</option>
+                  </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Account Number used (optional)
-                  </label>
+                  <label className="mb-1 block text-sm font-medium">Transaction or receipt reference</label>
                   <input
-                    value={accountNumber}
-                    onChange={(e) => setAccountNumber(e.target.value)}
-                    className="w-full rounded-lg border px-3 py-2 bg-white/60 dark:bg-gray-900 focus:ring-2 focus:ring-amber-500"
+                    value={reference} onChange={(e) => setReference(e.target.value)}
+                    required minLength={4} maxLength={180}
+                    className="w-full rounded-lg border bg-background px-3 py-2"
                   />
                 </div>
+                {(bank === "boa" || bank === "cbe") && <div>
+                  <label className="mb-1 block text-sm font-medium">
+                    {bank === "boa" ? "Sender account number" : "CBE receiver account number (only for older FT references)"}
+                  </label>
+                  <input value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)}
+                    required={bank === "boa"} className="w-full rounded-lg border bg-background px-3 py-2" />
+                </div>}
+                {bank === "cbebirr" && <div>
+                  <label className="mb-1 block text-sm font-medium">Phone number used for payment</label>
+                  <input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)}
+                    required className="w-full rounded-lg border bg-background px-3 py-2" />
+                </div>}
                 <div>
                   <button
                     type="submit"
-                    disabled={loading}
+                    disabled={loading || info.courses.length === 0}
                     className="w-full px-6 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition disabled:opacity-50"
                   >
-                    {loading ? "Uploading..." : "Upload Receipt"}
+                    {loading ? "Checking with Verify.et…" : "Verify payment"}
                   </button>
                 </div>
               </form>
@@ -208,8 +264,10 @@ export default function PaymentPage() {
                   </div>
                 )}
                 {info.paymentStatus.amount && (
-                  <div>Amount: {info.paymentStatus.amount}</div>
+                  <div>Verified amount: {info.paymentStatus.currency || "ETB"} {info.paymentStatus.amount}</div>
                 )}
+                {info.paymentStatus.transactionId && <div>Transaction ID: {info.paymentStatus.transactionId}</div>}
+                {info.paymentStatus.adminNote && <p className="text-sm text-amber-700">{info.paymentStatus.adminNote}</p>}
                 {info.paymentStatus.uploadedAt && (
                   <div>
                     Uploaded:{" "}
