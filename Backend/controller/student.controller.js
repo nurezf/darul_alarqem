@@ -367,3 +367,39 @@ export const studentStat = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+export const updateProfile = async (req, res) => {
+  const { id } = req.user;
+  const { name, phone, gender, age, address } = req.body;
+  try {
+    const student = await Student.findByIdAndUpdate(
+      id,
+      { name, phone, gender, age, address },
+      { new: true }
+    );
+    if (!student) {
+      return res.status(404).json({ message: "student not found" });
+    }
+
+    res.status(200).json(student);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Error updating profile", error: error.message });
+  }
+};
+
+export const getProfile = async (req, res) => {
+  const { id } = req.user;
+  try {
+    const student = await Student.findById(id);
+    if (!student) {
+      return res.status(404).json({ message: "student not found" });
+    }
+    res.status(200).json(student);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Error fetching profile", error: error.message });
+  }
+};

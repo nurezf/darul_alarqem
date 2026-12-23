@@ -6,6 +6,9 @@ import { ThemeProvider } from "@/components/Theme-Provider";
 export const metadata: Metadata = {
   title: "Darul Alarqem | Quran Academy",
   description: "Quran and Islamic studies through Darul Alarqem Academy.",
+  icons: {
+    icon: "/logo.ico",
+  },
 };
 
 export default function RootLayout({

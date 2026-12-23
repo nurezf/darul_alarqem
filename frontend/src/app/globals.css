@@ -1,6 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
+@import url("https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap");
 
 @custom-variant dark (&:is(.dark *));
 html {

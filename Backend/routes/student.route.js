@@ -6,8 +6,10 @@ import {
   deleteStudent,
   login,
   uploadScreenshot,
+  updateProfile,
   getStudentById,
   updateStudentStatus,
+  getProfile,
   studentStat,
 } from "../controller/student.controller.js";
 import authUser from "../middleware/login.middleware.js";
@@ -44,6 +46,8 @@ router.get("/payment-info", authUser, (req, res, next) => {
     mod.getPaymentInfo(req, res, next)
   );
 });
+router.get("/profile", authUser, getProfile); // Get Student profile
+router.put("/profile/update", authUser, updateProfile); // Update Student profile
 router.put("/:id", updateStudent); // Update Student by ID
 router.put("/:id/status", updateStudentStatus); // Update Student status by ID
 router.delete("/:id", deleteStudent); // Delete Student by ID
