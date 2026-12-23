@@ -1,0 +1,4 @@
+{
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/student/student-dashboard/page": "app/student/student-dashboard/page.js"
+}

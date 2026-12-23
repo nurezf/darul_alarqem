@@ -117,10 +117,6 @@ export default function VideoPlayer({ lesson, courseId, onProgress }: {
             stop();
             const report = () => {
               const current = target.getCurrentTime();
-              if (data === 1 && current > furthest.current + 3) {
-                target.seekTo(furthest.current, true);
-                return;
-              }
               if (data === 1) furthest.current = Math.max(furthest.current, current);
               send(furthest.current, target.getDuration(), data === 0);
             };
@@ -138,16 +134,12 @@ export default function VideoPlayer({ lesson, courseId, onProgress }: {
     const onStop = () => { stop(); report(); };
     const onLoaded = () => { if (initial.current > 0 && initial.current < el.duration) el.currentTime = initial.current; };
     const onTime = () => { furthest.current = Math.max(furthest.current, el.currentTime); };
-    const onSeeking = () => {
-      if (el.currentTime > furthest.current + 2) el.currentTime = furthest.current;
-    };
     const onError = () => setError("This video could not be played.");
     el.addEventListener("loadedmetadata", onLoaded);
     el.addEventListener("play", onPlay);
     el.addEventListener("pause", onStop);
     el.addEventListener("ended", onStop);
     el.addEventListener("timeupdate", onTime);
-    el.addEventListener("seeking", onSeeking);
     el.addEventListener("error", onError);
     if (/\.m3u8(?:\?|$)/i.test(url) && !el.canPlayType("application/vnd.apple.mpegurl")) {
       import("hls.js").then(({ default: Hls }) => {
@@ -168,7 +160,6 @@ export default function VideoPlayer({ lesson, courseId, onProgress }: {
       el.removeEventListener("pause", onStop);
       el.removeEventListener("ended", onStop);
       el.removeEventListener("timeupdate", onTime);
-      el.removeEventListener("seeking", onSeeking);
       el.removeEventListener("error", onError);
     };
   }, [url, ytId, courseId, lesson._id]);
