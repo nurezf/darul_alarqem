@@ -3,6 +3,8 @@ import Student from "../models/student.model.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import cloudinary from "../config/cloudinary.config.js";
+import Course from "../models/course.model.js";
+import { normalizeCategory } from "../utils/lessons.js";
 
 // Helper function to upload to Cloudinary
 // Same file or utils/cloudinaryUpload.js
@@ -296,33 +298,31 @@ export const getPaymentInfo = async (req, res) => {
     const student = await Student.findById(id).lean();
     if (!student) return res.status(404).json({ message: "student not found" });
 
-    // Try to find a course price for this category
-    const Course = (await import("../models/course.model.js")).default;
-    let course = await Course.findOne({ category: student.type })
-      .lean()
-      .catch(() => null);
+    const category = normalizeCategory(student.type);
+    const courses = await Course.find({
+      category: category === "hifth" ? { $in: ["hifth", "hith"] } : category,
+    }).select("_id title price category").lean();
+    const suggestedPrice = courses[0]?.price ?? null;
 
-    // fallback mapping
-    const priceMap = {
-      hifth: 100,
-      hith: 100,
-      nazra: 80,
-      tajweed: 90,
-      kitab: 70,
-    };
-    const suggestedPrice = course?.price || priceMap[student.type] || null;
-
-    // Account numbers (static for now)
-    const accounts = [
-      { bank: "Bank A", accountNumber: "11111111", name: "Darul Alarqem" },
-      { bank: "Bank B", accountNumber: "22222222", name: "Darul Alarqem" },
-    ];
+    let accounts = [];
+    try {
+      const configured = JSON.parse(process.env.PAYMENT_ACCOUNTS_JSON || "[]");
+      if (Array.isArray(configured)) {
+        accounts = configured.filter((account) =>
+          account && typeof account.bank === "string" &&
+          typeof account.accountNumber === "string" && typeof account.name === "string"
+        );
+      }
+    } catch {
+      console.error("PAYMENT_ACCOUNTS_JSON must be a JSON array");
+    }
 
     return res.json({
       studentId: student._id,
       name: student.name,
       category: student.type,
       suggestedPrice,
+      courses,
       paymentStatus: student.payment || null,
       accounts,
     });

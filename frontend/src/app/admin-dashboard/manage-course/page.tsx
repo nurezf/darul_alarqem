@@ -365,7 +365,7 @@ export default function AdminDashboardPage() {
                     name="price"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Price (USD)</FormLabel>
+                        <FormLabel>Course fee (ETB)</FormLabel>
                         <FormControl>
                           <Input
                             type="number"

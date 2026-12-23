@@ -1,5 +1,10 @@
 import mongoose from "mongoose";
 
+const lessonSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  url: { type: String, required: true },
+});
+
 const courseSchema = new mongoose.Schema({
   title: {
     type: String,
@@ -32,13 +37,14 @@ const courseSchema = new mongoose.Schema({
   category: {
     type: String,
 
-    enum: ["hith", "nazra", "tajweed", "kitab"],
+    enum: ["hith", "hifth", "nazra", "tajweed", "kitab"],
     required: true,
   },
   videoUrl: {
     type: [String],
     required: true,
   },
+  lessons: { type: [lessonSchema], default: undefined },
 });
 const Course = mongoose.model("course", courseSchema);
 export default Course;

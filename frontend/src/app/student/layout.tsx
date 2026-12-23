@@ -1,5 +1,5 @@
 import ConditionalNavBar from "@/components/custom/ConditionalNavBar";
-import Footer from "@/components/custom/Footer";
+import ConditionalFooter from "@/components/custom/ConditionalFooter";
 
 import React from "react";
 
@@ -8,7 +8,7 @@ const layout = ({ children }: { children: React.ReactNode }) => {
     <div className="min-h-screen flex flex-col">
       <ConditionalNavBar />
       <main className="flex-grow pt-20">{children}</main>
-      <Footer />
+      <ConditionalFooter />
     </div>
   );
 };

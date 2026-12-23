@@ -11,14 +11,16 @@ import {
   updateCourseDescription,
   deleteCourseDescription,
   getCoursesByCategory,
+  getCourseCatalog,
 } from "../controller/course.controller.js";
 import { protectAdmin } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
 // All course routes are protected by admin authentication
-router.route("/").post(protectAdmin, createCourse).get(getAllCourses);
-router.route("/category/:category").get(getCoursesByCategory);
+router.route("/").post(protectAdmin, createCourse).get(protectAdmin, getAllCourses);
+router.route("/catalog").get(getCourseCatalog);
+router.route("/category/:category").get(protectAdmin, getCoursesByCategory);
 
 router
   .route("/description")

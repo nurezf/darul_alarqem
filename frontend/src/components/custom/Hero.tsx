@@ -56,14 +56,13 @@ export default function HeroSection() {
             እና የመንፈሳዊ መሪነት ያለው አካዳሚ ነው።
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-            <Link href="/register">
-              <Button className="bg-yellow-500 hover:bg-yellow-600 text-white px-8 rounded-full">
+          <div className="flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-start">
+            <Link href="/student/register">
+              <Button className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold rounded-full px-8">
                 ይመዝገቡ አሁን
               </Button>
             </Link>
-
-            <Link href="/#about">
+            <Link href="/student/home#about">
               <Button
                 variant="outline"
                 className="border-white text-yellow-400 hover:bg-white/10 rounded-full px-8"

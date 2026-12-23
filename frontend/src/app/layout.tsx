@@ -1,29 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
-import NavBar from "@/components/custom/NavBar";
-
-import { Noto_Sans_Ethiopic } from "next/font/google";
 import { ThemeProvider } from "@/components/Theme-Provider";
 
-const notoEthiopic = Noto_Sans_Ethiopic({
-  subsets: ["ethiopic"],
-  weight: ["400", "700"],
-});
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "ዳሩል አርቀም",
+  title: "Darul Alarqem | Quran Academy",
+  description: "Quran and Islamic studies through Darul Alarqem Academy.",
   icons: {
     icon: "/logo.ico",
   },
@@ -36,9 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="am" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className="antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -46,7 +26,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
-          <Toaster richColors position="top-right" /> {/* ✅ Add this */}
+          <Toaster richColors position="top-right" />
         </ThemeProvider>
       </body>
     </html>

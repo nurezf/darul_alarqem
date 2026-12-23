@@ -18,8 +18,8 @@ export default function NavBar() {
 
   return (
     <header
-      className="fixed w-full z-50 transition-all duration-300 
-                 bg-white/70 dark:bg-gray-900/80 backdrop-blur-xl 
+      className="fixed w-full z-50 transition-all duration-300
+                 bg-white/70 dark:bg-gray-900/80 backdrop-blur-xl
                  shadow-lg border-b border-gray-200 dark:border-gray-700"
     >
       <div className="container mx-auto px-6 py-4">
@@ -48,7 +48,7 @@ export default function NavBar() {
           <nav className="hidden md:flex items-center space-x-8">
             <Link
               href="/student/home"
-              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200 
+              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200
                          hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
               <FaBook /> መነሻ
@@ -56,7 +56,7 @@ export default function NavBar() {
 
             <Link
               href="/student/home#courses"
-              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200 
+              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200
                          hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
               <FaBookOpen /> ኮርሶች
@@ -64,7 +64,7 @@ export default function NavBar() {
 
             <Link
               href="/student/home#about"
-              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200 
+              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200
                          hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
               <FaInfoCircle /> ስለ እኛ
@@ -72,22 +72,28 @@ export default function NavBar() {
 
             <Link
               href="/student/home#contacts"
-              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200 
+              className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200
                          hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
             >
               <FaPhoneAlt /> አግኙን
             </Link>
 
             <Link
+              href="/login"
+              className="font-medium hover:text-amber-600"
+            >
+              ግባ
+            </Link>
+            <Link
               href="/student/register"
-              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold 
+              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold
                          transition-colors shadow-md"
             >
               ይመዝገቡ
             </Link>
             <Link
               href="/login"
-              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold 
+              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold
                          transition-colors shadow-md"
             >
               ይግቡ
@@ -112,7 +118,7 @@ export default function NavBar() {
 
       {/* Mobile Nav */}
       <nav
-        className={`md:hidden ${isMobileMenuOpen ? "block" : "hidden"} 
+        className={`md:hidden ${isMobileMenuOpen ? "block" : "hidden"}
                     bg-white dark:bg-gray-900 shadow-lg backdrop-blur-xl`}
       >
         <div className="container mx-auto px-6 py-4 text-gray-700 dark:text-gray-200">
@@ -146,15 +152,21 @@ export default function NavBar() {
             </Link>
 
             <Link
+              href="/login"
+              className="font-medium hover:text-amber-600"
+            >
+              ግባ
+            </Link>
+            <Link
               href="/student/register"
-              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold 
+              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold
                          transition-colors shadow-md text-center"
             >
               ይመዝገቡ
             </Link>
             <Link
               href="/login"
-              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold 
+              className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 py-2 font-bold
                          transition-colors shadow-md"
             >
               ይግቡ

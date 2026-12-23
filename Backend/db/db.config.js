@@ -1,12 +1,13 @@
 import mongoose from "mongoose";
 
 export const connectDB = async () => {
-  try {
-    console.log(process.env.MONGO_URL);
-    const conn = await mongoose.connect(process.env.MONGO_URL);
-    console.log(`mongoDB Connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error(`Error: ${error.message}`);
-    process.exit(1);
-  }
+  const uri = process.env.MONGO_URL;
+  if (!uri) throw new Error("MONGO_URL is not configured");
+
+  const conn = await mongoose.connect(uri, {
+    connectTimeoutMS: 10000,
+    serverSelectionTimeoutMS: 10000,
+  });
+  console.log(`MongoDB connected: ${conn.connection.host}`);
+  return conn;
 };

@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/*.test.js",
+    "seed:demo": "node scripts/seed-demo.js",
     "start": "node --watch server.js"
   },
   "author": "",
