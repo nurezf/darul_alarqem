@@ -14,8 +14,10 @@ const QuranOfTheDay = () => {
   useEffect(() => {
     const fetchAyahAndTranslation = async () => {
       try {
+        const day = Math.floor(Date.now() / 86400000);
         const ayahResp = await axios.get(
-          "https://api.alquran.cloud/v1/ayah/random"
+          `https://api.alquran.cloud/v1/ayah/${(day % 6236) + 1}`,
+          { timeout: 10000 }
         );
 
         const ayahObj = ayahResp.data.data;
@@ -52,6 +54,8 @@ const QuranOfTheDay = () => {
             <p className="text-gray-600 dark:text-gray-400 animate-pulse">
               በመጫን ላይ...
             </p>
+          ) : !ayahObject ? (
+            <p className="text-gray-600 dark:text-gray-400">አያሁን ማግኘት አልተቻለም።</p>
           ) : (
             <>
               <h3 className="text-lg md:text-xl text-gray-700 dark:text-gray-300 font-semibold mb-4">
